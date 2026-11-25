@@ -1,0 +1,9 @@
+{
+    "package": "mail-log",
+    "composerName": "capell-app/mail-log",
+    "generatedFor": "shared-capell-screenshot-runner",
+    "provenancePolicy": "runner-only-v1",
+    "requiresInstalledPackage": true,
+    "outputDirectory": "packages/mail-log/docs/screenshots",
+    "entries": []
+}

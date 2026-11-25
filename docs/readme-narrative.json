@@ -1,0 +1,14 @@
+{
+    "whyItMatters": {
+        "developers": {
+            "text": "Listeners on Laravel's MessageSending and MessageSent events record every message with keyed recipient hashes and no body, queue and transport failures close unconfirmed rows, and Postmark webhooks arrive through Core's deduplicating receiver behind Basic-auth credentials.",
+            "evidence": [
+                "src/Actions/RecordOutgoingMailAction.php",
+                "src/Actions/MarkUnconfirmedMailFailedAction.php",
+                "src/Webhooks/PostmarkMailLogWebhookProvider.php",
+                "tests/Feature/RecordOutgoingMailTest.php",
+                "tests/Feature/PostmarkWebhookTest.php"
+            ]
+        }
+    }
+}

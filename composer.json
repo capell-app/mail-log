@@ -1,0 +1,64 @@
+{
+    "name": "capell-app/mail-log",
+    "description": "Record every email a Capell site sends, with its delivery outcome, without keeping message bodies or readable addresses.",
+    "keywords": [
+        "capell",
+        "mail-log",
+        "email",
+        "postmark",
+        "laravel",
+        "filamentphp",
+        "cms"
+    ],
+    "homepage": "https://github.com/capell-app/mail-log",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "capell-app/admin": "^1.0.78",
+        "capell-app/core": "^1.0.79",
+        "laravel/framework": "^12.61.1|^13.12.0",
+        "lorisleiva/laravel-actions": "^2.8",
+        "spatie/laravel-package-tools": "^1.14.1",
+        "spatie/laravel-settings": "^3.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Capell\\MailLog\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Capell\\MailLog\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Capell\\MailLog\\Providers\\MailLogServiceProvider"
+            ]
+        },
+        "branch-alias": {
+            "dev-main": "1.x-dev"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "prefer-stable": true,
+    "type": "library",
+    "authors": [
+        {
+            "name": "Capell Team",
+            "email": "team@capell.app",
+            "role": "Developer"
+        }
+    ],
+    "support": {
+        "source": "https://github.com/capell-app/capell-packages",
+        "docs": "https://docs.capell.app/packages/mail-log"
+    },
+    "suggest": {
+        "capell-app/diagnostics": "Shows the mail log health checks in the admin doctor report.",
+        "capell-app/privacy-center": "Runs privacy export and erase requests that include mail log rows."
+    }
+}

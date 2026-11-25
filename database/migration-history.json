@@ -1,0 +1,28 @@
+{
+    "create_mail_log_tables": {
+        "names": [
+            "2026_11_22_000001_create_mail_log_tables"
+        ],
+        "sha256": [
+            "a732110565ad0e848f948e1482e988e3ab0857863cc4b8865bd338bcaf9719e5"
+        ]
+    },
+    "create_outbound_message_breaker_tables": {
+        "names": [
+            "2026_11_23_000002_create_outbound_message_breaker_tables"
+        ],
+        "sha256": [
+            "1a53ce6dce4969c208d4b076b31c4a0248e3ece154c7abfcf40b6e29b56b3a65",
+            "8e267e87533d81b606c031e1ca62a6d88d3259a5e26ce3bfa8a24b0b2c8b38ae"
+        ]
+    },
+    "create_outbound_message_sources_table": {
+        "names": [
+            "2026_11_23_000001_create_outbound_message_sources_table"
+        ],
+        "sha256": [
+            "336894b894789e8ac74f4195248035e199a32a3d74b27bd853f692fc01084fa1",
+            "7cc0b4a717359aac157e51769ff0cdef1b2de32b174b92b3a25839168403ff4f"
+        ]
+    }
+}

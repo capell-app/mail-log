@@ -1,0 +1,71 @@
+[
+    {
+        "claim": "This keeps a record of every email the site sends, so you can look it up in the admin and see what happened to it.",
+        "evidence": [
+            "src/Listeners/RecordSendingMailListener.php",
+            "src/Actions/RecordOutgoingMailAction.php",
+            "src/Filament/Resources/MailLogEntries/MailLogEntryResource.php"
+        ]
+    },
+    {
+        "claim": "Each email gets a line with its subject, the part of the site that sent it, the time and how far it got.",
+        "evidence": [
+            "src/Filament/Resources/MailLogEntries/Tables/MailLogEntriesTable.php",
+            "src/Enums/MailLogStatus.php"
+        ]
+    },
+    {
+        "claim": "If your site sends through Postmark and your developer connects Postmark's delivery reports, you also see whether each email was delivered, bounced or marked as spam, and why a bounce happened.",
+        "evidence": [
+            "src/Webhooks/PostmarkMailLogWebhookProvider.php",
+            "src/Actions/ApplyPostmarkMailEventAction.php",
+            "config/mail-log.php"
+        ]
+    },
+    {
+        "claim": "When an email fails before it leaves your server, the reason is kept too.",
+        "evidence": [
+            "src/Actions/MarkUnconfirmedMailFailedAction.php",
+            "src/Support/MailErrorText.php"
+        ]
+    },
+    {
+        "claim": "The text of a sent email is never stored. Addresses are kept only as a code, so the list never shows who an email went to.",
+        "evidence": [
+            "src/Actions/RecordOutgoingMailAction.php",
+            "src/Models/MailLogRecipient.php",
+            "database/migrations/2026_11_22_000001_create_mail_log_tables.php"
+        ]
+    },
+    {
+        "claim": "Messages the circuit breaker holds back are kept encrypted until an administrator decides.",
+        "evidence": [
+            "src/Models/OutboundHeldMessage.php",
+            "src/Actions/ReleaseHeldOutboundMessagesAction.php",
+            "src/Actions/DiscardHeldOutboundMessagesAction.php"
+        ]
+    },
+    {
+        "claim": "You can still find every email sent to one person by typing their full address into the filter, and a privacy request for that person exports or deletes their entries.",
+        "evidence": [
+            "src/Filament/Resources/MailLogEntries/Tables/MailLogEntriesTable.php",
+            "src/Support/Privacy/MailLogPrivacyContributor.php"
+        ]
+    },
+    {
+        "claim": "Only global administrators with the right permission can open the list, which is read-only.",
+        "evidence": [
+            "src/Policies/MailLogEntryPolicy.php",
+            "src/Filament/Resources/MailLogEntries/MailLogEntryResource.php"
+        ]
+    },
+    {
+        "claim": "Entries are kept for 90 days by default, and you can change that number in the settings. Old entries are removed by a daily clean-up, which needs the scheduler running on your server.",
+        "evidence": [
+            "src/Settings/MailLogSettings.php",
+            "src/Filament/Settings/MailLogSettingsSchema.php",
+            "src/Actions/PurgeMailLogAction.php",
+            "src/Providers/MailLogServiceProvider.php"
+        ]
+    }
+]

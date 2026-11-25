@@ -1,0 +1,16 @@
+{
+    "RecordType": "Open",
+    "MessageStream": "outbound",
+    "FirstOpen": true,
+    "Client": { "Name": "Chrome 35.0.1916.153" },
+    "OS": { "Name": "OS X 10.7 Lion" },
+    "Platform": "WebMail",
+    "UserAgent": "Mozilla/5.0",
+    "ReadSeconds": 5,
+    "Geo": {},
+    "MessageID": "883953f4-6105-42a2-a16a-77a8eac79483",
+    "Metadata": {},
+    "ReceivedAt": "2026-11-22T16:35:00Z",
+    "Tag": "welcome-email",
+    "Recipient": "john@example.com"
+}

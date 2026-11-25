@@ -1,0 +1,344 @@
+{
+    "manifest-version": 3,
+    "name": "capell-app/mail-log",
+    "slug": "mail-log",
+    "displayName": "Mail Log",
+    "kind": "package",
+    "capellApiVersion": "^1.0",
+    "version": "1.0.0",
+    "description": "A read-only admin list of every email the site sends, with its delivery outcome, kept without message bodies or readable addresses.",
+    "product": {
+        "group": "Capell Operations",
+        "tier": "free",
+        "bundle": "operations"
+    },
+    "namespace": "Capell\\MailLog",
+    "surfaces": ["admin"],
+    "dependencies": {
+        "requires": ["capell-app/admin", "capell-app/core"],
+        "supports": ["capell-app/privacy-center", "capell-app/diagnostics"],
+        "conflicts": []
+    },
+    "providers": {
+        "metadata": [
+            "Capell\\MailLog\\Providers\\MigrationMetadataServiceProvider"
+        ],
+        "install": [],
+        "runtime": ["Capell\\MailLog\\Providers\\MailLogServiceProvider"],
+        "admin": ["Capell\\MailLog\\Providers\\AdminServiceProvider"],
+        "frontend": []
+    },
+    "contributes": [
+        {
+            "type": "admin-resource",
+            "class": "Capell\\MailLog\\Manifest\\MailLogAdminResourcesContribution",
+            "resourceClass": "Capell\\MailLog\\Filament\\Resources\\MailLogEntries\\MailLogEntryResource"
+        },
+        {
+            "type": "admin-resource",
+            "class": "Capell\\MailLog\\Manifest\\MailLogAdminResourcesContribution",
+            "resourceClass": "Capell\\MailLog\\Filament\\Resources\\OutboundMessageSources\\OutboundMessageSourceResource"
+        },
+        {
+            "type": "admin-resource",
+            "class": "Capell\\MailLog\\Manifest\\MailLogAdminResourcesContribution",
+            "resourceClass": "Capell\\MailLog\\Filament\\Resources\\OutboundHeldMessages\\OutboundHeldMessageResource"
+        },
+        {
+            "type": "model",
+            "class": "Capell\\MailLog\\Manifest\\MailLogModelsContribution",
+            "modelClass": "Capell\\MailLog\\Models\\MailLogEntry"
+        },
+        {
+            "type": "model",
+            "class": "Capell\\MailLog\\Manifest\\MailLogModelsContribution",
+            "modelClass": "Capell\\MailLog\\Models\\OutboundMessageSource"
+        },
+        {
+            "type": "model",
+            "class": "Capell\\MailLog\\Manifest\\MailLogModelsContribution",
+            "modelClass": "Capell\\MailLog\\Models\\OutboundHeldMessage"
+        },
+        {
+            "type": "model",
+            "class": "Capell\\MailLog\\Manifest\\MailLogModelsContribution",
+            "modelClass": "Capell\\MailLog\\Models\\OutboundMessageBreaker"
+        },
+        {
+            "type": "setting",
+            "class": "Capell\\MailLog\\Manifest\\MailLogSettingsContribution",
+            "settingsClass": "Capell\\MailLog\\Settings\\MailLogSettings",
+            "settingsGroup": "mail_log"
+        },
+        {
+            "type": "permission",
+            "class": "Capell\\MailLog\\Manifest\\MailLogPermissionsContribution",
+            "permissions": [
+                "View:MailLogEntry",
+                "Review:OutboundMessageSource",
+                "Manage:OutboundHeldMessage"
+            ]
+        },
+        {
+            "type": "route",
+            "class": "Capell\\MailLog\\Manifest\\MailLogRoutesContribution",
+            "routes": [
+                "capell-mail-log.postmark-webhook",
+                "capell-mail-log.mailgun-webhook",
+                "capell-mail-log.ses-webhook",
+                "capell-mail-log.resend-webhook"
+            ]
+        },
+        {
+            "type": "console-command",
+            "class": "Capell\\MailLog\\Manifest\\MailLogConsoleCommandsContribution",
+            "commands": [
+                "capell:mail-log-prune",
+                "capell:mail-log-discover",
+                "capell:mail-log-breaker-baselines",
+                "capell:mail-log-health"
+            ],
+            "commandClasses": [
+                "Capell\\MailLog\\Console\\Commands\\PruneMailLogCommand",
+                "Capell\\MailLog\\Console\\Commands\\DiscoverOutboundMessagesCommand",
+                "Capell\\MailLog\\Console\\Commands\\UpdateOutboundMessageBaselinesCommand",
+                "Capell\\MailLog\\Console\\Commands\\EvaluateOutboundMessageHealthCommand"
+            ]
+        },
+        {
+            "type": "scheduled-job",
+            "class": "Capell\\MailLog\\Manifest\\MailLogPurgeScheduleContribution",
+            "command": "capell:mail-log-prune",
+            "frequency": "daily"
+        },
+        {
+            "type": "scheduled-job",
+            "class": "Capell\\MailLog\\Manifest\\MailLogDiscoverScheduleContribution",
+            "command": "capell:mail-log-discover",
+            "frequency": "daily"
+        },
+        {
+            "type": "scheduled-job",
+            "class": "Capell\\MailLog\\Manifest\\MailLogBreakerBaselineScheduleContribution",
+            "command": "capell:mail-log-breaker-baselines",
+            "frequency": "hourly"
+        },
+        {
+            "type": "scheduled-job",
+            "class": "Capell\\MailLog\\Manifest\\MailLogHealthScheduleContribution",
+            "command": "capell:mail-log-health",
+            "frequency": "hourly"
+        },
+        {
+            "type": "health-check",
+            "class": "Capell\\MailLog\\Manifest\\MailLogHealthContribution",
+            "checkClass": "Capell\\MailLog\\Health\\MailLogHealthCheck"
+        },
+        {
+            "type": "model",
+            "class": "Capell\\MailLog\\Manifest\\MailLogModelsContribution",
+            "modelClass": "Capell\\MailLog\\Models\\MailSuppression"
+        },
+        {
+            "type": "admin-page",
+            "class": "Capell\\MailLog\\Manifest\\MailLogAdminPageContribution",
+            "pageClass": "Capell\\MailLog\\Filament\\Pages\\SpamComplaintsPage",
+            "labelKey": "capell-mail-log::package.complaints.navigation"
+        }
+    ],
+    "database": {
+        "migrations": true,
+        "settings": true,
+        "requiredTables": [
+            "mail_log_entries",
+            "mail_log_recipients",
+            "outbound_message_sources",
+            "outbound_held_messages",
+            "outbound_message_breakers",
+            "mail_log_suppressions"
+        ]
+    },
+    "commands": {
+        "install": null,
+        "setup": null,
+        "demo": null,
+        "doctor": null
+    },
+    "actions": {
+        "alertAdminsOfHeldOutboundMessages": "Capell\\MailLog\\Actions\\AlertAdminsOfHeldOutboundMessagesAction",
+        "applyMailProviderEvent": "Capell\\MailLog\\Actions\\ApplyMailProviderEventAction",
+        "applyPostmarkMailEvent": "Capell\\MailLog\\Actions\\ApplyPostmarkMailEventAction",
+        "buildMailHealthDigest": "Capell\\MailLog\\Actions\\BuildMailHealthDigestAction",
+        "buildMailLogPrivacyExport": "Capell\\MailLog\\Actions\\BuildMailLogPrivacyExportAction",
+        "buildOutboundMessageHealth": "Capell\\MailLog\\Actions\\BuildOutboundMessageHealthAction",
+        "captureOutboundMessage": "Capell\\MailLog\\Actions\\CaptureOutboundMessageAction",
+        "discardHeldOutboundMessages": "Capell\\MailLog\\Actions\\DiscardHeldOutboundMessagesAction",
+        "eraseMailLogPrivacyData": "Capell\\MailLog\\Actions\\EraseMailLogPrivacyDataAction",
+        "evaluateOutboundMessageHealth": "Capell\\MailLog\\Actions\\EvaluateOutboundMessageHealthAction",
+        "markMailSent": "Capell\\MailLog\\Actions\\MarkMailSentAction",
+        "markOutboundMessageSourceReviewed": "Capell\\MailLog\\Actions\\MarkOutboundMessageSourceReviewedAction",
+        "markUnconfirmedMailFailed": "Capell\\MailLog\\Actions\\MarkUnconfirmedMailFailedAction",
+        "notifyAdminsOfNewOutboundMessage": "Capell\\MailLog\\Actions\\NotifyAdminsOfNewOutboundMessageAction",
+        "notifyAdminsOfSourceHealth": "Capell\\MailLog\\Actions\\NotifyAdminsOfSourceHealthAction",
+        "purgeMailLog": "Capell\\MailLog\\Actions\\PurgeMailLogAction",
+        "recordOutgoingMail": "Capell\\MailLog\\Actions\\RecordOutgoingMailAction",
+        "releaseHeldOutboundMessages": "Capell\\MailLog\\Actions\\ReleaseHeldOutboundMessagesAction",
+        "renderMailHealthDigestSection": "Capell\\MailLog\\Actions\\RenderMailHealthDigestSectionAction",
+        "resolveMailLogSettings": "Capell\\MailLog\\Actions\\ResolveMailLogSettingsAction",
+        "resolveMailLogSubjectHashes": "Capell\\MailLog\\Actions\\ResolveMailLogSubjectHashesAction",
+        "resolveOutboundMessageSource": "Capell\\MailLog\\Actions\\ResolveOutboundMessageSourceAction",
+        "setOutboundMessageBreaker": "Capell\\MailLog\\Actions\\SetOutboundMessageBreakerAction",
+        "setOutboundMessageSourceEngagement": "Capell\\MailLog\\Actions\\SetOutboundMessageSourceEngagementAction",
+        "setOutboundMessageSourceHealthThresholds": "Capell\\MailLog\\Actions\\SetOutboundMessageSourceHealthThresholdsAction",
+        "suppressMailRecipients": "Capell\\MailLog\\Actions\\SuppressMailRecipientsAction",
+        "syncOutboundMessageCatalogue": "Capell\\MailLog\\Actions\\SyncOutboundMessageCatalogueAction",
+        "updateOutboundMessageBaselines": "Capell\\MailLog\\Actions\\UpdateOutboundMessageBaselinesAction"
+    },
+    "settings": ["Capell\\MailLog\\Settings\\MailLogSettings"],
+    "permissions": [
+        "View:MailLogEntry",
+        "Review:OutboundMessageSource",
+        "Manage:OutboundHeldMessage"
+    ],
+    "capabilities": ["mail-log", "mail-log-admin"],
+    "security": {
+        "riskTier": "standard",
+        "publicSurface": {
+            "routeNames": [
+                "POST /capell/webhooks/mail-log/mailgun (capell-mail-log.mailgun-webhook)",
+                "POST /capell/webhooks/mail-log/postmark (capell-mail-log.postmark-webhook)",
+                "POST /capell/webhooks/mail-log/resend (capell-mail-log.resend-webhook)",
+                "POST /capell/webhooks/mail-log/ses (capell-mail-log.ses-webhook)"
+            ],
+            "auth": "public",
+            "csrfExemptRoutes": [
+                "POST /capell/webhooks/mail-log/mailgun (capell-mail-log.mailgun-webhook)",
+                "POST /capell/webhooks/mail-log/postmark (capell-mail-log.postmark-webhook)",
+                "POST /capell/webhooks/mail-log/resend (capell-mail-log.resend-webhook)",
+                "POST /capell/webhooks/mail-log/ses (capell-mail-log.ses-webhook)"
+            ],
+            "signedRoutes": [],
+            "tokenizedRoutes": [],
+            "webhookRoutes": [
+                "POST /capell/webhooks/mail-log/mailgun (capell-mail-log.mailgun-webhook)",
+                "POST /capell/webhooks/mail-log/postmark (capell-mail-log.postmark-webhook)",
+                "POST /capell/webhooks/mail-log/resend (capell-mail-log.resend-webhook)",
+                "POST /capell/webhooks/mail-log/ses (capell-mail-log.ses-webhook)"
+            ],
+            "throttledRoutes": [
+                "POST /capell/webhooks/mail-log/mailgun (capell-mail-log.mailgun-webhook)",
+                "POST /capell/webhooks/mail-log/postmark (capell-mail-log.postmark-webhook)",
+                "POST /capell/webhooks/mail-log/resend (capell-mail-log.resend-webhook)",
+                "POST /capell/webhooks/mail-log/ses (capell-mail-log.ses-webhook)"
+            ]
+        },
+        "sensitiveData": {
+            "encryptedFields": [
+                "Capell\\MailLog\\Models\\OutboundHeldMessage::$payload"
+            ],
+            "hashedTokenFields": [
+                "mail_log_recipients.recipient_hash",
+                "mail_log_suppressions.recipient_hash"
+            ],
+            "redactedOutputClasses": [
+                "Capell\\MailLog\\Support\\MailErrorText"
+            ],
+            "plaintextJustifications": []
+        },
+        "publicOutput": {
+            "cacheSafe": true,
+            "forbidAuthoringSurface": true,
+            "forbidSecrets": true,
+            "forbidPublicBladeQueries": true
+        },
+        "externalHttpClients": {
+            "requiresTimeouts": true,
+            "requiresSecretRedaction": true,
+            "clients": [
+                "Capell\\MailLog\\Actions\\AlertAdminsOfHeldOutboundMessagesAction",
+                "Capell\\MailLog\\Webhooks\\SesMailLogWebhookProvider",
+                "Capell\\MailLog\\Webhooks\\SesSubscriptionConfirmationHandler"
+            ]
+        },
+        "adminSurface": {
+            "authorization": "permissions",
+            "permissions": [
+                "View:MailLogEntry",
+                "Review:OutboundMessageSource",
+                "Manage:OutboundHeldMessage"
+            ]
+        },
+        "manual": {
+            "description": "Declared, unverified: these routes check their signature or token inside their own code. The declaration is reviewed in the Capell packages repository; it is not verified from the route middleware and never counts as a signed or tokenized route.",
+            "signedRoutes": [
+                "POST /capell/webhooks/mail-log/mailgun (capell-mail-log.mailgun-webhook)",
+                "POST /capell/webhooks/mail-log/postmark (capell-mail-log.postmark-webhook)",
+                "POST /capell/webhooks/mail-log/resend (capell-mail-log.resend-webhook)",
+                "POST /capell/webhooks/mail-log/ses (capell-mail-log.ses-webhook)"
+            ]
+        }
+    },
+    "performance": {
+        "frontendRenderBudgetMs": 0,
+        "adminQueryBudget": 40,
+        "cacheTags": [],
+        "cacheSafety": {
+            "cacheable": false,
+            "variesBy": [],
+            "sensitiveOutput": false,
+            "invalidationSources": [],
+            "queueInvalidation": false
+        }
+    },
+    "healthChecks": [
+        {
+            "key": "mail-log.package-health",
+            "label": "Mail Log tables, mail listeners, Postmark delivery reports and the daily clean-up are discoverable by Diagnostics.",
+            "class": "Capell\\MailLog\\Health\\MailLogHealthCheck",
+            "severity": "critical",
+            "surface": "admin"
+        }
+    ],
+    "commercial": {
+        "proposedLicense": "free",
+        "requestedCertification": "first-party",
+        "supportPolicy": "standard",
+        "privateDocsRequested": false
+    },
+    "marketplace": {
+        "summary": "Keeps a record of every email your site sends and whether it arrived, so a missing email can be traced.",
+        "description": "See each email the site sent, with its subject, the part of the site that sent it, the mail service it went through and whether it was accepted, delivered, bounced or marked as spam. Find every email sent to one person by entering their address. Sent message text is not kept, and addresses are stored only as a code. If part of the site suddenly sends far more than usual, those messages wait for an administrator to release or discard them. Old rows are removed after the number of days you choose.",
+        "problem": "Someone says they never got the security email and I cannot check whether it was sent.",
+        "outcome": "Administrators can see whether an email was sent and what happened to it.",
+        "faq": [
+            {
+                "question": "Does it keep the emails themselves?",
+                "answer": "No. It keeps the subject, the sender within the site and the outcome. The text and attachments of a sent email are never stored. Only a message the circuit breaker holds back is kept, encrypted, until an administrator releases or discards it."
+            },
+            {
+                "question": "Can I see who an email went to?",
+                "answer": "Not as a readable address. Each address is kept as a code, so you can find the emails sent to someone by typing their full address, but the list never shows addresses."
+            },
+            {
+                "question": "How do I see whether an email was delivered?",
+                "answer": "If the site sends through Postmark, add a Postmark webhook with the credentials your developer sets. Deliveries, bounces and spam reports then appear on each email."
+            },
+            {
+                "question": "How long are rows kept?",
+                "answer": "Ninety days by default. A daily clean-up removes older rows, which relies on the Laravel scheduler running."
+            }
+        ],
+        "screenshots": [],
+        "categories": ["admin", "operations"]
+    },
+    "contributionTraceability": {
+        "deferredContributions": [],
+        "contributions": [
+            {
+                "type": "admin-page",
+                "key": "extension-management-surface:capell-app/mail-log:settings:mail_log",
+                "providerBucket": "runtime"
+            }
+        ]
+    }
+}

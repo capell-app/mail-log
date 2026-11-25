@@ -1,0 +1,1220 @@
+{
+    "version": 4,
+    "package": "mail-log",
+    "scenarios": {
+        "default": {
+            "source": {
+                "ref": "HEAD",
+                "commit": "0a16297da0cac628b3cc03cb9f3b9497441ccf4c",
+                "providers": {
+                    "Providers/AdminServiceProvider.php": "94935c8aea3f2b58f40cea1cb945145826800891d34bc41a28837e2c1c026f77",
+                    "Providers/MailLogServiceProvider.php": "c514d55e5f71876813e3976851bceb7d7ca711af46f1e2ed8b225e79b7e3d3fa",
+                    "Providers/MigrationMetadataServiceProvider.php": "34926a9a230c6c1fde57a0b2b3882bb860d9fbef195444d089964cfa5c58ba89"
+                },
+                "configure": null
+            },
+            "disabledContributions": [],
+            "surfaces": {
+                "admin": [
+                    [
+                        "Capell\\Admin\\Data\\AdminSurfaceContributionData",
+                        {
+                            "class": "Capell\\MailLog\\Filament\\Pages\\SpamComplaintsPage",
+                            "group": null,
+                            "key": "Capell\\MailLog\\Filament\\Pages\\SpamComplaintsPage",
+                            "name": "default",
+                            "position": null,
+                            "tag": null,
+                            "type": "page"
+                        }
+                    ],
+                    [
+                        "Capell\\Admin\\Data\\AdminSurfaceContributionData",
+                        {
+                            "class": "Capell\\MailLog\\Filament\\Resources\\MailLogEntries\\MailLogEntryResource",
+                            "group": "MailLog",
+                            "key": "resource:MailLog:default",
+                            "name": "default",
+                            "position": null,
+                            "tag": null,
+                            "type": "resource"
+                        }
+                    ],
+                    [
+                        "Capell\\Admin\\Data\\AdminSurfaceContributionData",
+                        {
+                            "class": "Capell\\MailLog\\Filament\\Resources\\OutboundMessageSources\\OutboundMessageSourceResource",
+                            "group": "MailLogCatalogue",
+                            "key": "resource:MailLogCatalogue:default",
+                            "name": "default",
+                            "position": null,
+                            "tag": null,
+                            "type": "resource"
+                        }
+                    ],
+                    [
+                        "Capell\\Admin\\Data\\AdminSurfaceContributionData",
+                        {
+                            "class": "Capell\\MailLog\\Filament\\Resources\\OutboundHeldMessages\\OutboundHeldMessageResource",
+                            "group": "MailLogHeld",
+                            "key": "resource:MailLogHeld:default",
+                            "name": "default",
+                            "position": null,
+                            "tag": null,
+                            "type": "resource"
+                        }
+                    ]
+                ],
+                "bindings": {
+                    "Capell\\Core\\Contracts\\Messaging\\OutboundMessageCatalogue": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\Core\\Contracts\\Messaging\\OutboundMessageCatalogue",
+                                "concrete": "Capell\\MailLog\\Catalogue\\EloquentOutboundMessageCatalogue"
+                            }
+                        ],
+                        "shared": true
+                    },
+                    "Capell\\MailLog\\Contracts\\RecipientSuppressionList": {
+                        "concrete": [
+                            "<package>/src/Providers/MailLogServiceProvider.php",
+                            "static Capell\\MailLog\\Providers\\MailLogServiceProvider(Illuminate\\Contracts\\Foundation\\Application $app):Capell\\MailLog\\Contracts\\RecipientSuppressionList source=d567469ba006459796837a9acc9a7fe2",
+                            []
+                        ],
+                        "shared": true
+                    },
+                    "Capell\\MailLog\\Support\\Breaker\\NotificationMailTokens": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\MailLog\\Support\\Breaker\\NotificationMailTokens",
+                                "concrete": "Capell\\MailLog\\Support\\Breaker\\NotificationMailTokens"
+                            }
+                        ],
+                        "shared": true
+                    },
+                    "Capell\\MailLog\\Support\\Breaker\\OutboundMessageCircuitBreaker": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\MailLog\\Support\\Breaker\\OutboundMessageCircuitBreaker",
+                                "concrete": "Capell\\MailLog\\Support\\Breaker\\OutboundMessageCircuitBreaker"
+                            }
+                        ],
+                        "shared": true
+                    },
+                    "Capell\\MailLog\\Support\\Breaker\\OutboundMessageRateCounter": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\MailLog\\Support\\Breaker\\OutboundMessageRateCounter",
+                                "concrete": "Capell\\MailLog\\Support\\Breaker\\OutboundMessageRateCounter"
+                            }
+                        ],
+                        "shared": true
+                    },
+                    "Capell\\MailLog\\Support\\Health\\OutboundMessageHealthWindow": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\MailLog\\Support\\Health\\OutboundMessageHealthWindow",
+                                "concrete": "Capell\\MailLog\\Support\\Health\\OutboundMessageHealthWindow"
+                            }
+                        ],
+                        "shared": true
+                    },
+                    "Capell\\MailLog\\Support\\InFlightMailRegistry": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\MailLog\\Support\\InFlightMailRegistry",
+                                "concrete": "Capell\\MailLog\\Support\\InFlightMailRegistry"
+                            }
+                        ],
+                        "shared": true
+                    },
+                    "Capell\\MailLog\\Support\\OutboundMessageOriginTracker": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\MailLog\\Support\\OutboundMessageOriginTracker",
+                                "concrete": "Capell\\MailLog\\Support\\OutboundMessageOriginTracker"
+                            }
+                        ],
+                        "shared": true
+                    }
+                },
+                "commands": {
+                    "capell:mail-log-breaker-baselines": "Capell\\MailLog\\Console\\Commands\\UpdateOutboundMessageBaselinesCommand",
+                    "capell:mail-log-discover": "Capell\\MailLog\\Console\\Commands\\DiscoverOutboundMessagesCommand",
+                    "capell:mail-log-health": "Capell\\MailLog\\Console\\Commands\\EvaluateOutboundMessageHealthCommand",
+                    "capell:mail-log-prune": "Capell\\MailLog\\Console\\Commands\\PruneMailLogCommand"
+                },
+                "config-defaults": {
+                    "mail-log.php": {
+                        "breaker.alerts.mail_to": [],
+                        "breaker.alerts.slack_webhook_url": null,
+                        "breaker.enabled": true,
+                        "breaker.exempt_channels": ["database", "broadcast"],
+                        "breaker.global_hourly_limit": 5000,
+                        "breaker.new_source_hours": 24,
+                        "breaker.security_critical_sources": [
+                            "Illuminate\\Auth\\Notifications\\ResetPassword",
+                            "Illuminate\\Auth\\Notifications\\VerifyEmail",
+                            "Filament\\Auth\\Notifications\\ResetPassword",
+                            "Filament\\Auth\\Notifications\\VerifyEmail",
+                            "Filament\\Auth\\Notifications\\NoticeOfEmailChangeRequest",
+                            "Filament\\Auth\\Notifications\\VerifyEmailChange",
+                            "Filament\\Auth\\MultiFactor\\Email\\Notifications\\VerifyEmailAuthentication",
+                            "Capell\\PrivacyCenter\\Notifications\\PrivacyRequestVerificationNotification"
+                        ],
+                        "breaker.security_hourly_limit": 2000,
+                        "breaker.source_hourly_limit": 500,
+                        "breaker.source_limits": [],
+                        "breaker.spike_floor": 50,
+                        "breaker.spike_multiplier": 10,
+                        "breaker.suspicious_hourly_limit": 20,
+                        "breakers_table_name": "outbound_message_breakers",
+                        "engagement.security_sources": [],
+                        "error_max_length": 500,
+                        "hash_secret": "<secret>",
+                        "health.bounce_rate": 5,
+                        "health.complaint_rate": 0.1,
+                        "health.enabled": true,
+                        "health.failure_rate": 10,
+                        "health.min_sample": 20,
+                        "health.notification_group": "mail_log_health_alerts",
+                        "health.silence_after_hours": 24,
+                        "health.silence_lookback_days": 7,
+                        "health.silence_min_daily_average": 5,
+                        "health.window_hours": 24,
+                        "held_messages_table_name": "outbound_held_messages",
+                        "mailgun.webhook_path": "<path>",
+                        "mailgun.webhook_requests_per_minute": 300,
+                        "mailgun.webhook_signing_key": "<secret>",
+                        "postmark.webhook_password": "<secret>",
+                        "postmark.webhook_path": "<path>",
+                        "postmark.webhook_requests_per_minute": 300,
+                        "postmark.webhook_username": null,
+                        "recipients_table_name": "mail_log_recipients",
+                        "resend.webhook_path": "<path>",
+                        "resend.webhook_requests_per_minute": 300,
+                        "resend.webhook_secret": "<secret>",
+                        "ses.topic_arns": [],
+                        "ses.webhook_path": "<path>",
+                        "ses.webhook_requests_per_minute": 300,
+                        "ses.webhook_tolerance_seconds": 3600,
+                        "sources_table_name": "outbound_message_sources",
+                        "suppressions_table_name": "mail_log_suppressions",
+                        "table_name": "mail_log_entries",
+                        "unconfirmed_after_minutes": 60,
+                        "webhook_tolerance_seconds": 300
+                    }
+                },
+                "config-keys": [
+                    "mail-log",
+                    "mail-log.breaker",
+                    "mail-log.breaker.alerts",
+                    "mail-log.breaker.alerts.mail_to",
+                    "mail-log.breaker.alerts.slack_webhook_url",
+                    "mail-log.breaker.enabled",
+                    "mail-log.breaker.exempt_channels",
+                    "mail-log.breaker.exempt_channels.0",
+                    "mail-log.breaker.exempt_channels.1",
+                    "mail-log.breaker.global_hourly_limit",
+                    "mail-log.breaker.new_source_hours",
+                    "mail-log.breaker.security_critical_sources",
+                    "mail-log.breaker.security_critical_sources.0",
+                    "mail-log.breaker.security_critical_sources.1",
+                    "mail-log.breaker.security_critical_sources.2",
+                    "mail-log.breaker.security_critical_sources.3",
+                    "mail-log.breaker.security_critical_sources.4",
+                    "mail-log.breaker.security_critical_sources.5",
+                    "mail-log.breaker.security_critical_sources.6",
+                    "mail-log.breaker.security_critical_sources.7",
+                    "mail-log.breaker.security_hourly_limit",
+                    "mail-log.breaker.source_hourly_limit",
+                    "mail-log.breaker.source_limits",
+                    "mail-log.breaker.spike_floor",
+                    "mail-log.breaker.spike_multiplier",
+                    "mail-log.breaker.suspicious_hourly_limit",
+                    "mail-log.breakers_table_name",
+                    "mail-log.engagement",
+                    "mail-log.engagement.security_sources",
+                    "mail-log.error_max_length",
+                    "mail-log.hash_secret",
+                    "mail-log.health",
+                    "mail-log.health.bounce_rate",
+                    "mail-log.health.complaint_rate",
+                    "mail-log.health.enabled",
+                    "mail-log.health.failure_rate",
+                    "mail-log.health.min_sample",
+                    "mail-log.health.notification_group",
+                    "mail-log.health.silence_after_hours",
+                    "mail-log.health.silence_lookback_days",
+                    "mail-log.health.silence_min_daily_average",
+                    "mail-log.health.window_hours",
+                    "mail-log.held_messages_table_name",
+                    "mail-log.mailgun",
+                    "mail-log.mailgun.webhook_path",
+                    "mail-log.mailgun.webhook_requests_per_minute",
+                    "mail-log.mailgun.webhook_signing_key",
+                    "mail-log.postmark",
+                    "mail-log.postmark.webhook_password",
+                    "mail-log.postmark.webhook_path",
+                    "mail-log.postmark.webhook_requests_per_minute",
+                    "mail-log.postmark.webhook_username",
+                    "mail-log.recipients_table_name",
+                    "mail-log.resend",
+                    "mail-log.resend.webhook_path",
+                    "mail-log.resend.webhook_requests_per_minute",
+                    "mail-log.resend.webhook_secret",
+                    "mail-log.ses",
+                    "mail-log.ses.topic_arns",
+                    "mail-log.ses.webhook_path",
+                    "mail-log.ses.webhook_requests_per_minute",
+                    "mail-log.ses.webhook_tolerance_seconds",
+                    "mail-log.sources_table_name",
+                    "mail-log.suppressions_table_name",
+                    "mail-log.table_name",
+                    "mail-log.unconfirmed_after_minutes",
+                    "mail-log.webhook_tolerance_seconds"
+                ],
+                "config-values": {
+                    "app.providers": [
+                        "Capell\\MailLog\\Providers\\MailLogServiceProvider",
+                        "Capell\\MailLog\\Providers\\MigrationMetadataServiceProvider",
+                        "Capell\\MailLog\\Providers\\AdminServiceProvider"
+                    ]
+                },
+                "listeners": {
+                    "Capell\\Core\\Events\\InstalledRuntimeRefreshed": [
+                        [
+                            "<package>/src/Providers/MailLogServiceProvider.php",
+                            "static Capell\\MailLog\\Providers\\MailLogServiceProvider():void source=45e1fb8ae429f097bf21b69df47c9418",
+                            []
+                        ]
+                    ],
+                    "Capell\\Core\\Events\\PackageInstalled": [
+                        [
+                            "<package>/src/Providers/MailLogServiceProvider.php",
+                            "static Capell\\MailLog\\Providers\\MailLogServiceProvider():void source=45e1fb8ae429f097bf21b69df47c9418",
+                            []
+                        ]
+                    ],
+                    "Illuminate\\Console\\Events\\CommandFinished": [
+                        [
+                            "<package>/src/Providers/MailLogServiceProvider.php",
+                            "static Capell\\MailLog\\Providers\\MailLogServiceProvider(object $payload):void source=48d97e09060ed2fd5c3167c6ed5ae01b",
+                            []
+                        ]
+                    ],
+                    "Illuminate\\Console\\Events\\CommandStarting": [
+                        [
+                            "<package>/src/Providers/MailLogServiceProvider.php",
+                            "static Capell\\MailLog\\Providers\\MailLogServiceProvider(object $payload):void source=48d97e09060ed2fd5c3167c6ed5ae01b",
+                            []
+                        ]
+                    ],
+                    "Illuminate\\Mail\\Events\\MessageSending": [
+                        "Capell\\MailLog\\Listeners\\SkipSuppressedRecipientsListener",
+                        "Capell\\MailLog\\Listeners\\ApplyEngagementTrackingListener",
+                        "Capell\\MailLog\\Listeners\\RecordSendingMailListener"
+                    ],
+                    "Illuminate\\Mail\\Events\\MessageSent": [
+                        "Capell\\MailLog\\Listeners\\RecordSentMailListener"
+                    ],
+                    "Illuminate\\Notifications\\Events\\NotificationFailed": [
+                        "Capell\\MailLog\\Listeners\\CaptureOutboundNotificationListener"
+                    ],
+                    "Illuminate\\Notifications\\Events\\NotificationSending": [
+                        "Capell\\MailLog\\Listeners\\CaptureOutboundNotificationListener"
+                    ],
+                    "Illuminate\\Notifications\\Events\\NotificationSent": [
+                        "Capell\\MailLog\\Listeners\\CaptureOutboundNotificationListener"
+                    ],
+                    "Illuminate\\Queue\\Events\\JobExceptionOccurred": [
+                        [
+                            "<package>/src/Providers/MailLogServiceProvider.php",
+                            "static Capell\\MailLog\\Providers\\MailLogServiceProvider(object $payload):void source=48d97e09060ed2fd5c3167c6ed5ae01b",
+                            []
+                        ],
+                        "Capell\\MailLog\\Listeners\\CloseUnconfirmedMailListener"
+                    ],
+                    "Illuminate\\Queue\\Events\\JobProcessed": [
+                        [
+                            "<package>/src/Providers/MailLogServiceProvider.php",
+                            "static Capell\\MailLog\\Providers\\MailLogServiceProvider(object $payload):void source=48d97e09060ed2fd5c3167c6ed5ae01b",
+                            []
+                        ],
+                        "Capell\\MailLog\\Listeners\\CloseUnconfirmedMailListener"
+                    ],
+                    "Illuminate\\Queue\\Events\\JobProcessing": [
+                        [
+                            "<package>/src/Providers/MailLogServiceProvider.php",
+                            "static Capell\\MailLog\\Providers\\MailLogServiceProvider(object $payload):void source=48d97e09060ed2fd5c3167c6ed5ae01b",
+                            []
+                        ],
+                        "Capell\\MailLog\\Listeners\\CloseUnconfirmedMailListener"
+                    ]
+                },
+                "listeners-positions": {
+                    "Capell\\Core\\Events\\InstalledRuntimeRefreshed": [
+                        {
+                            "after": [
+                                "<package:frontend>/src/Providers/FrontendServiceProvider.php",
+                                "static Capell\\Frontend\\Providers\\FrontendServiceProvider():void",
+                                []
+                            ],
+                            "before": null,
+                            "entry": [
+                                "<package>/src/Providers/MailLogServiceProvider.php",
+                                "static Capell\\MailLog\\Providers\\MailLogServiceProvider():void source=45e1fb8ae429f097bf21b69df47c9418",
+                                []
+                            ]
+                        }
+                    ],
+                    "Capell\\Core\\Events\\PackageInstalled": [
+                        {
+                            "after": [
+                                "<package:installer>/src/Providers/InstallerServiceProvider.php",
+                                "static Capell\\Installer\\Providers\\InstallerServiceProvider():void",
+                                []
+                            ],
+                            "before": null,
+                            "entry": [
+                                "<package>/src/Providers/MailLogServiceProvider.php",
+                                "static Capell\\MailLog\\Providers\\MailLogServiceProvider():void source=45e1fb8ae429f097bf21b69df47c9418",
+                                []
+                            ]
+                        }
+                    ],
+                    "Illuminate\\Console\\Events\\CommandFinished": [
+                        {
+                            "after": [
+                                "<package:core>/src/Providers/CapellServiceProvider.php",
+                                "static Capell\\Core\\Providers\\CapellServiceProvider(Illuminate\\Console\\Events\\CommandFinished $event):void",
+                                []
+                            ],
+                            "before": [
+                                "<vendor>/livewire/livewire/src/Mechanisms/ClearCachedFiles.php",
+                                "Livewire\\Mechanisms\\ClearCachedFiles( $event): bound=Livewire\\Mechanisms\\ClearCachedFiles",
+                                []
+                            ],
+                            "entry": [
+                                "<package>/src/Providers/MailLogServiceProvider.php",
+                                "static Capell\\MailLog\\Providers\\MailLogServiceProvider(object $payload):void source=48d97e09060ed2fd5c3167c6ed5ae01b",
+                                []
+                            ]
+                        }
+                    ],
+                    "Illuminate\\Console\\Events\\CommandStarting": [
+                        {
+                            "after": [
+                                "<package:core>/src/Providers/CapellServiceProvider.php",
+                                "static Capell\\Core\\Providers\\CapellServiceProvider(Illuminate\\Console\\Events\\CommandStarting $event):void",
+                                []
+                            ],
+                            "before": null,
+                            "entry": [
+                                "<package>/src/Providers/MailLogServiceProvider.php",
+                                "static Capell\\MailLog\\Providers\\MailLogServiceProvider(object $payload):void source=48d97e09060ed2fd5c3167c6ed5ae01b",
+                                []
+                            ]
+                        }
+                    ],
+                    "Illuminate\\Mail\\Events\\MessageSending": [
+                        {
+                            "after": [
+                                "<vendor>/spatie/laravel-ray/src/Watchers/MailWatcher.php",
+                                "Spatie\\LaravelRay\\Watchers\\MailWatcher(Illuminate\\Mail\\Events\\MessageSending $event): bound=Spatie\\LaravelRay\\Watchers\\MailWatcher",
+                                []
+                            ],
+                            "before": null,
+                            "entry": "Capell\\MailLog\\Listeners\\SkipSuppressedRecipientsListener"
+                        },
+                        {
+                            "after": [
+                                "<vendor>/spatie/laravel-ray/src/Watchers/MailWatcher.php",
+                                "Spatie\\LaravelRay\\Watchers\\MailWatcher(Illuminate\\Mail\\Events\\MessageSending $event): bound=Spatie\\LaravelRay\\Watchers\\MailWatcher",
+                                []
+                            ],
+                            "before": null,
+                            "entry": "Capell\\MailLog\\Listeners\\ApplyEngagementTrackingListener"
+                        },
+                        {
+                            "after": [
+                                "<vendor>/spatie/laravel-ray/src/Watchers/MailWatcher.php",
+                                "Spatie\\LaravelRay\\Watchers\\MailWatcher(Illuminate\\Mail\\Events\\MessageSending $event): bound=Spatie\\LaravelRay\\Watchers\\MailWatcher",
+                                []
+                            ],
+                            "before": null,
+                            "entry": "Capell\\MailLog\\Listeners\\RecordSendingMailListener"
+                        }
+                    ],
+                    "Illuminate\\Queue\\Events\\JobProcessed": [
+                        {
+                            "after": [
+                                "<vendor>/spatie/laravel-ray/src/Watchers/JobWatcher.php",
+                                "Spatie\\LaravelRay\\Watchers\\JobWatcher(object $event): bound=Spatie\\LaravelRay\\Watchers\\JobWatcher",
+                                []
+                            ],
+                            "before": null,
+                            "entry": [
+                                "<package>/src/Providers/MailLogServiceProvider.php",
+                                "static Capell\\MailLog\\Providers\\MailLogServiceProvider(object $payload):void source=48d97e09060ed2fd5c3167c6ed5ae01b",
+                                []
+                            ]
+                        },
+                        {
+                            "after": [
+                                "<vendor>/spatie/laravel-ray/src/Watchers/JobWatcher.php",
+                                "Spatie\\LaravelRay\\Watchers\\JobWatcher(object $event): bound=Spatie\\LaravelRay\\Watchers\\JobWatcher",
+                                []
+                            ],
+                            "before": null,
+                            "entry": "Capell\\MailLog\\Listeners\\CloseUnconfirmedMailListener"
+                        }
+                    ],
+                    "Illuminate\\Queue\\Events\\JobProcessing": [
+                        {
+                            "after": [
+                                "<vendor>/spatie/laravel-ray/src/Watchers/JobWatcher.php",
+                                "Spatie\\LaravelRay\\Watchers\\JobWatcher(object $event): bound=Spatie\\LaravelRay\\Watchers\\JobWatcher",
+                                []
+                            ],
+                            "before": null,
+                            "entry": [
+                                "<package>/src/Providers/MailLogServiceProvider.php",
+                                "static Capell\\MailLog\\Providers\\MailLogServiceProvider(object $payload):void source=48d97e09060ed2fd5c3167c6ed5ae01b",
+                                []
+                            ]
+                        },
+                        {
+                            "after": [
+                                "<vendor>/spatie/laravel-ray/src/Watchers/JobWatcher.php",
+                                "Spatie\\LaravelRay\\Watchers\\JobWatcher(object $event): bound=Spatie\\LaravelRay\\Watchers\\JobWatcher",
+                                []
+                            ],
+                            "before": null,
+                            "entry": "Capell\\MailLog\\Listeners\\CloseUnconfirmedMailListener"
+                        }
+                    ]
+                },
+                "manifest-health": [
+                    [
+                        "mail-log.package-health",
+                        "Capell\\MailLog\\Health\\MailLogHealthCheck"
+                    ]
+                ],
+                "models": {
+                    "MailLogEntry": "Capell\\MailLog\\Models\\MailLogEntry",
+                    "MailLogRecipient": "Capell\\MailLog\\Models\\MailLogRecipient",
+                    "MailSuppression": "Capell\\MailLog\\Models\\MailSuppression",
+                    "OutboundHeldMessage": "Capell\\MailLog\\Models\\OutboundHeldMessage",
+                    "OutboundMessageBreaker": "Capell\\MailLog\\Models\\OutboundMessageBreaker",
+                    "OutboundMessageSource": "Capell\\MailLog\\Models\\OutboundMessageSource"
+                },
+                "morphs": {
+                    "Capell\\MailLog\\Models\\MailLogEntry": "Capell\\MailLog\\Models\\MailLogEntry",
+                    "Capell\\MailLog\\Models\\MailLogRecipient": "Capell\\MailLog\\Models\\MailLogRecipient",
+                    "Capell\\MailLog\\Models\\MailSuppression": "Capell\\MailLog\\Models\\MailSuppression",
+                    "Capell\\MailLog\\Models\\OutboundHeldMessage": "Capell\\MailLog\\Models\\OutboundHeldMessage",
+                    "Capell\\MailLog\\Models\\OutboundMessageBreaker": "Capell\\MailLog\\Models\\OutboundMessageBreaker",
+                    "Capell\\MailLog\\Models\\OutboundMessageSource": "Capell\\MailLog\\Models\\OutboundMessageSource",
+                    "mail_log_entry": "Capell\\MailLog\\Models\\MailLogEntry",
+                    "mail_log_recipient": "Capell\\MailLog\\Models\\MailLogRecipient",
+                    "mail_suppression": "Capell\\MailLog\\Models\\MailSuppression",
+                    "outbound_held_message": "Capell\\MailLog\\Models\\OutboundHeldMessage",
+                    "outbound_message_breaker": "Capell\\MailLog\\Models\\OutboundMessageBreaker",
+                    "outbound_message_source": "Capell\\MailLog\\Models\\OutboundMessageSource"
+                },
+                "policies": {
+                    "Capell\\MailLog\\Models\\MailLogEntry": "Capell\\MailLog\\Policies\\MailLogEntryPolicy",
+                    "Capell\\MailLog\\Models\\OutboundHeldMessage": "Capell\\MailLog\\Policies\\OutboundHeldMessagePolicy",
+                    "Capell\\MailLog\\Models\\OutboundMessageSource": "Capell\\MailLog\\Policies\\OutboundMessageSourcePolicy"
+                },
+                "protected-table-registrations": [
+                    "mail_log_entries",
+                    "mail_log_recipients",
+                    "outbound_message_sources",
+                    "mail_log_suppressions",
+                    "outbound_held_messages",
+                    "outbound_message_breakers"
+                ],
+                "protected-tables": [
+                    "mail_log_entries",
+                    "mail_log_recipients",
+                    "outbound_message_sources",
+                    "mail_log_suppressions",
+                    "outbound_held_messages",
+                    "outbound_message_breakers"
+                ],
+                "receipt-emissions": [
+                    [
+                        "model",
+                        "model:Capell\\MailLog\\Models\\MailLogEntry",
+                        "Capell\\MailLog\\Models\\MailLogEntry",
+                        "Capell\\Core\\Support\\CapellCoreManager",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "model",
+                        "model:Capell\\MailLog\\Models\\MailLogRecipient",
+                        "Capell\\MailLog\\Models\\MailLogRecipient",
+                        "Capell\\Core\\Support\\CapellCoreManager",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "model",
+                        "model:Capell\\MailLog\\Models\\OutboundMessageSource",
+                        "Capell\\MailLog\\Models\\OutboundMessageSource",
+                        "Capell\\Core\\Support\\CapellCoreManager",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "model",
+                        "model:Capell\\MailLog\\Models\\MailSuppression",
+                        "Capell\\MailLog\\Models\\MailSuppression",
+                        "Capell\\Core\\Support\\CapellCoreManager",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "model",
+                        "model:Capell\\MailLog\\Models\\OutboundHeldMessage",
+                        "Capell\\MailLog\\Models\\OutboundHeldMessage",
+                        "Capell\\Core\\Support\\CapellCoreManager",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "model",
+                        "model:Capell\\MailLog\\Models\\OutboundMessageBreaker",
+                        "Capell\\MailLog\\Models\\OutboundMessageBreaker",
+                        "Capell\\Core\\Support\\CapellCoreManager",
+                        "runtime",
+                        "context"
+                    ],
+                    [
+                        "admin-page",
+                        "extension-management-surface:capell-app/mail-log:settings:mail_log",
+                        "Capell\\Admin\\Data\\Extensions\\ExtensionManagementSurfaceData",
+                        "Capell\\Admin\\Support\\CapellAdminManager",
+                        "admin",
+                        "context"
+                    ],
+                    [
+                        "admin-resource",
+                        "resource:MailLog:default",
+                        "Capell\\MailLog\\Filament\\Resources\\MailLogEntries\\MailLogEntryResource",
+                        "Capell\\Admin\\Support\\CapellAdminManager",
+                        "admin",
+                        "context"
+                    ],
+                    [
+                        "admin-resource",
+                        "resource:MailLogCatalogue:default",
+                        "Capell\\MailLog\\Filament\\Resources\\OutboundMessageSources\\OutboundMessageSourceResource",
+                        "Capell\\Admin\\Support\\CapellAdminManager",
+                        "admin",
+                        "context"
+                    ],
+                    [
+                        "admin-page",
+                        "Capell\\MailLog\\Filament\\Pages\\SpamComplaintsPage",
+                        "Capell\\MailLog\\Filament\\Pages\\SpamComplaintsPage",
+                        "Capell\\Admin\\Support\\CapellAdminManager",
+                        "admin",
+                        "context"
+                    ],
+                    [
+                        "admin-resource",
+                        "resource:MailLogHeld:default",
+                        "Capell\\MailLog\\Filament\\Resources\\OutboundHeldMessages\\OutboundHeldMessageResource",
+                        "Capell\\Admin\\Support\\CapellAdminManager",
+                        "admin",
+                        "context"
+                    ]
+                ],
+                "receipts": {
+                    "admin-page": [
+                        [
+                            "admin-page",
+                            "extension-management-surface:capell-app/mail-log:settings:mail_log",
+                            "Capell\\Admin\\Data\\Extensions\\ExtensionManagementSurfaceData"
+                        ],
+                        [
+                            "admin-page",
+                            "Capell\\MailLog\\Filament\\Pages\\SpamComplaintsPage",
+                            "Capell\\MailLog\\Filament\\Pages\\SpamComplaintsPage"
+                        ]
+                    ],
+                    "admin-resource": [
+                        [
+                            "admin-resource",
+                            "resource:MailLog:default",
+                            "Capell\\MailLog\\Filament\\Resources\\MailLogEntries\\MailLogEntryResource"
+                        ],
+                        [
+                            "admin-resource",
+                            "resource:MailLogCatalogue:default",
+                            "Capell\\MailLog\\Filament\\Resources\\OutboundMessageSources\\OutboundMessageSourceResource"
+                        ],
+                        [
+                            "admin-resource",
+                            "resource:MailLogHeld:default",
+                            "Capell\\MailLog\\Filament\\Resources\\OutboundHeldMessages\\OutboundHeldMessageResource"
+                        ]
+                    ],
+                    "model": [
+                        [
+                            "model",
+                            "model:Capell\\MailLog\\Models\\MailLogEntry",
+                            "Capell\\MailLog\\Models\\MailLogEntry"
+                        ],
+                        [
+                            "model",
+                            "model:Capell\\MailLog\\Models\\MailLogRecipient",
+                            "Capell\\MailLog\\Models\\MailLogRecipient"
+                        ],
+                        [
+                            "model",
+                            "model:Capell\\MailLog\\Models\\OutboundMessageSource",
+                            "Capell\\MailLog\\Models\\OutboundMessageSource"
+                        ],
+                        [
+                            "model",
+                            "model:Capell\\MailLog\\Models\\MailSuppression",
+                            "Capell\\MailLog\\Models\\MailSuppression"
+                        ],
+                        [
+                            "model",
+                            "model:Capell\\MailLog\\Models\\OutboundHeldMessage",
+                            "Capell\\MailLog\\Models\\OutboundHeldMessage"
+                        ],
+                        [
+                            "model",
+                            "model:Capell\\MailLog\\Models\\OutboundMessageBreaker",
+                            "Capell\\MailLog\\Models\\OutboundMessageBreaker"
+                        ]
+                    ],
+                    "setting": [
+                        [
+                            "setting",
+                            "settings-class:mail_log",
+                            "Capell\\MailLog\\Settings\\MailLogSettings"
+                        ],
+                        [
+                            "setting",
+                            "settings-schema:mail_log:MailLogSettingsSchema",
+                            "Capell\\MailLog\\Filament\\Settings\\MailLogSettingsSchema"
+                        ]
+                    ]
+                },
+                "registries": {
+                    "Capell\\Admin\\Support\\AdminSurfaceContributionRegistry": {
+                        "contributions": {
+                            "page": {
+                                "Capell\\MailLog\\Filament\\Pages\\SpamComplaintsPage": [
+                                    "Capell\\Admin\\Data\\AdminSurfaceContributionData",
+                                    {
+                                        "class": "Capell\\MailLog\\Filament\\Pages\\SpamComplaintsPage",
+                                        "group": null,
+                                        "key": "Capell\\MailLog\\Filament\\Pages\\SpamComplaintsPage",
+                                        "name": "default",
+                                        "position": null,
+                                        "tag": null,
+                                        "type": "page"
+                                    }
+                                ]
+                            },
+                            "resource": {
+                                "resource:MailLog:default": [
+                                    "Capell\\Admin\\Data\\AdminSurfaceContributionData",
+                                    {
+                                        "class": "Capell\\MailLog\\Filament\\Resources\\MailLogEntries\\MailLogEntryResource",
+                                        "group": "MailLog",
+                                        "key": "resource:MailLog:default",
+                                        "name": "default",
+                                        "position": null,
+                                        "tag": null,
+                                        "type": "resource"
+                                    }
+                                ],
+                                "resource:MailLogCatalogue:default": [
+                                    "Capell\\Admin\\Data\\AdminSurfaceContributionData",
+                                    {
+                                        "class": "Capell\\MailLog\\Filament\\Resources\\OutboundMessageSources\\OutboundMessageSourceResource",
+                                        "group": "MailLogCatalogue",
+                                        "key": "resource:MailLogCatalogue:default",
+                                        "name": "default",
+                                        "position": null,
+                                        "tag": null,
+                                        "type": "resource"
+                                    }
+                                ],
+                                "resource:MailLogHeld:default": [
+                                    "Capell\\Admin\\Data\\AdminSurfaceContributionData",
+                                    {
+                                        "class": "Capell\\MailLog\\Filament\\Resources\\OutboundHeldMessages\\OutboundHeldMessageResource",
+                                        "group": "MailLogHeld",
+                                        "key": "resource:MailLogHeld:default",
+                                        "name": "default",
+                                        "position": null,
+                                        "tag": null,
+                                        "type": "resource"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    "Capell\\Admin\\Support\\Extensions\\ExtensionManagementSurfaceRegistry": {
+                        "surfaces": {
+                            "capell-app/mail-log": [
+                                [
+                                    "Capell\\Admin\\Data\\Extensions\\ExtensionManagementSurfaceData",
+                                    {
+                                        "icon": "heroicon-o-envelope",
+                                        "label": "capell-mail-log::package.resource.navigation",
+                                        "packageName": "capell-app/mail-log",
+                                        "settingsGroup": "mail_log",
+                                        "type": "settings"
+                                    }
+                                ]
+                            ]
+                        }
+                    },
+                    "Capell\\Admin\\Support\\Notifications\\AdminNotificationGroupRegistry": {
+                        "items": {
+                            "mail_log_health_alerts": [
+                                "Capell\\Admin\\Data\\Notifications\\AdminNotificationGroupData",
+                                {
+                                    "canReceive": null,
+                                    "defaultRecipients": [
+                                        "<package>/src/Providers/MailLogServiceProvider.php",
+                                        "static Capell\\MailLog\\Providers\\MailLogServiceProvider():Illuminate\\Database\\Eloquent\\Collection source=9409c0464cdea8e276e1dca7bf5c6f63",
+                                        []
+                                    ],
+                                    "description": "Get a notice when a message source bounces, draws spam complaints, fails or stops sending, and another when it recovers.",
+                                    "key": "mail_log_health_alerts",
+                                    "label": "Mail health alerts"
+                                }
+                            ]
+                        }
+                    },
+                    "Capell\\Core\\Support\\CapellCoreManager": {
+                        "models": {
+                            "MailLogEntry": "Capell\\MailLog\\Models\\MailLogEntry",
+                            "MailLogRecipient": "Capell\\MailLog\\Models\\MailLogRecipient",
+                            "MailSuppression": "Capell\\MailLog\\Models\\MailSuppression",
+                            "OutboundHeldMessage": "Capell\\MailLog\\Models\\OutboundHeldMessage",
+                            "OutboundMessageBreaker": "Capell\\MailLog\\Models\\OutboundMessageBreaker",
+                            "OutboundMessageSource": "Capell\\MailLog\\Models\\OutboundMessageSource"
+                        }
+                    },
+                    "Capell\\Core\\Support\\Migration\\MigrationRootRegistry": {
+                        "roots": {
+                            "capell-app/mail-log": [
+                                {
+                                    "root": "<package>/src/Providers/../../database/migrations",
+                                    "tables": {
+                                        "2026_11_22_000001_create_mail_log_tables": "mail_log_entries",
+                                        "2026_11_23_000001_create_outbound_message_sources_table": "outbound_message_sources",
+                                        "2026_11_23_000100_add_provider_events_and_suppressions": "mail_log_suppressions"
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "Capell\\Core\\Support\\Settings\\SettingsSchemaRegistry": {
+                        "schemas": {
+                            "mail_log": {
+                                "MailLogSettingsSchema": "Capell\\MailLog\\Filament\\Settings\\MailLogSettingsSchema"
+                            }
+                        },
+                        "settingsClasses": {
+                            "mail_log": "Capell\\MailLog\\Settings\\MailLogSettings"
+                        }
+                    }
+                },
+                "routes": [
+                    [
+                        "capell-mail-log.postmark-webhook",
+                        "capell/webhooks/mail-log/postmark",
+                        ["POST"],
+                        ["throttle:300,1,capell-webhook-a0feecd019accd32:"],
+                        "Capell\\Core\\Http\\Controllers\\Webhooks\\ReceiveInboundWebhookController",
+                        {
+                            "as": "capell-mail-log.postmark-webhook",
+                            "domain": null,
+                            "prefix": null,
+                            "where": []
+                        }
+                    ],
+                    [
+                        "capell-mail-log.mailgun-webhook",
+                        "capell/webhooks/mail-log/mailgun",
+                        ["POST"],
+                        ["throttle:300,1,capell-webhook-3b7e4f90c6b4d794:"],
+                        "Capell\\Core\\Http\\Controllers\\Webhooks\\ReceiveInboundWebhookController",
+                        {
+                            "as": "capell-mail-log.mailgun-webhook",
+                            "domain": null,
+                            "prefix": null,
+                            "where": []
+                        }
+                    ],
+                    [
+                        "capell-mail-log.ses-webhook",
+                        "capell/webhooks/mail-log/ses",
+                        ["POST"],
+                        ["throttle:300,1,capell-webhook-e8dc14623f9c67f3:"],
+                        "Capell\\Core\\Http\\Controllers\\Webhooks\\ReceiveInboundWebhookController",
+                        {
+                            "as": "capell-mail-log.ses-webhook",
+                            "domain": null,
+                            "prefix": null,
+                            "where": []
+                        }
+                    ],
+                    [
+                        "capell-mail-log.resend-webhook",
+                        "capell/webhooks/mail-log/resend",
+                        ["POST"],
+                        ["throttle:300,1,capell-webhook-ead601959390ad7e:"],
+                        "Capell\\Core\\Http\\Controllers\\Webhooks\\ReceiveInboundWebhookController",
+                        {
+                            "as": "capell-mail-log.resend-webhook",
+                            "domain": null,
+                            "prefix": null,
+                            "where": []
+                        }
+                    ]
+                ],
+                "schedule": [
+                    [
+                        "'<php>' 'artisan' capell:mail-log-prune",
+                        "0 0 * * *",
+                        null,
+                        true,
+                        null
+                    ],
+                    [
+                        "'<php>' 'artisan' capell:mail-log-discover",
+                        "0 0 * * *",
+                        null,
+                        true,
+                        null
+                    ],
+                    [
+                        "'<php>' 'artisan' capell:mail-log-breaker-baselines",
+                        "0 * * * *",
+                        null,
+                        true,
+                        null
+                    ],
+                    [
+                        "'<php>' 'artisan' capell:mail-log-health",
+                        "0 * * * *",
+                        null,
+                        true,
+                        null
+                    ]
+                ],
+                "tagged-consumers": {
+                    "capell.mail-log.suppression-lists": [
+                        "Capell\\MailLog\\Support\\MailLogSuppressionList"
+                    ],
+                    "capell.privacy.subject-eraser": [
+                        "Capell\\MailLog\\Support\\Privacy\\MailLogPrivacyContributor"
+                    ],
+                    "capell.privacy.subject-exporter": [
+                        "Capell\\MailLog\\Support\\Privacy\\MailLogPrivacyContributor"
+                    ]
+                },
+                "tags": {
+                    "capell.mail-log.suppression-lists": [
+                        "Capell\\MailLog\\Support\\MailLogSuppressionList"
+                    ],
+                    "capell.privacy.subject-eraser": [
+                        "Capell\\MailLog\\Support\\Privacy\\MailLogPrivacyContributor"
+                    ],
+                    "capell.privacy.subject-exporter": [
+                        "Capell\\MailLog\\Support\\Privacy\\MailLogPrivacyContributor"
+                    ]
+                },
+                "views": {
+                    "capell-mail-log": ["<package>/resources/views"]
+                }
+            },
+            "uninstalledSurfaces": {
+                "bindings": {
+                    "Capell\\Core\\Contracts\\Messaging\\OutboundMessageCatalogue": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\Core\\Contracts\\Messaging\\OutboundMessageCatalogue",
+                                "concrete": "Capell\\MailLog\\Catalogue\\EloquentOutboundMessageCatalogue"
+                            }
+                        ],
+                        "shared": true
+                    },
+                    "Capell\\MailLog\\Contracts\\RecipientSuppressionList": {
+                        "concrete": [
+                            "<package>/src/Providers/MailLogServiceProvider.php",
+                            "static Capell\\MailLog\\Providers\\MailLogServiceProvider(Illuminate\\Contracts\\Foundation\\Application $app):Capell\\MailLog\\Contracts\\RecipientSuppressionList source=d567469ba006459796837a9acc9a7fe2",
+                            []
+                        ],
+                        "shared": true
+                    },
+                    "Capell\\MailLog\\Support\\Breaker\\NotificationMailTokens": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\MailLog\\Support\\Breaker\\NotificationMailTokens",
+                                "concrete": "Capell\\MailLog\\Support\\Breaker\\NotificationMailTokens"
+                            }
+                        ],
+                        "shared": true
+                    },
+                    "Capell\\MailLog\\Support\\Breaker\\OutboundMessageCircuitBreaker": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\MailLog\\Support\\Breaker\\OutboundMessageCircuitBreaker",
+                                "concrete": "Capell\\MailLog\\Support\\Breaker\\OutboundMessageCircuitBreaker"
+                            }
+                        ],
+                        "shared": true
+                    },
+                    "Capell\\MailLog\\Support\\Breaker\\OutboundMessageRateCounter": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\MailLog\\Support\\Breaker\\OutboundMessageRateCounter",
+                                "concrete": "Capell\\MailLog\\Support\\Breaker\\OutboundMessageRateCounter"
+                            }
+                        ],
+                        "shared": true
+                    },
+                    "Capell\\MailLog\\Support\\Health\\OutboundMessageHealthWindow": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\MailLog\\Support\\Health\\OutboundMessageHealthWindow",
+                                "concrete": "Capell\\MailLog\\Support\\Health\\OutboundMessageHealthWindow"
+                            }
+                        ],
+                        "shared": true
+                    },
+                    "Capell\\MailLog\\Support\\InFlightMailRegistry": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\MailLog\\Support\\InFlightMailRegistry",
+                                "concrete": "Capell\\MailLog\\Support\\InFlightMailRegistry"
+                            }
+                        ],
+                        "shared": true
+                    },
+                    "Capell\\MailLog\\Support\\OutboundMessageOriginTracker": {
+                        "concrete": [
+                            "<vendor>/laravel/framework/src/Illuminate/Container/Container.php",
+                            "Illuminate\\Container\\Container( $container,  $parameters): bound=Illuminate\\Foundation\\Application",
+                            {
+                                "abstract": "Capell\\MailLog\\Support\\OutboundMessageOriginTracker",
+                                "concrete": "Capell\\MailLog\\Support\\OutboundMessageOriginTracker"
+                            }
+                        ],
+                        "shared": true
+                    }
+                },
+                "config-defaults": {
+                    "mail-log.php": {
+                        "breaker.alerts.mail_to": [],
+                        "breaker.alerts.slack_webhook_url": null,
+                        "breaker.enabled": true,
+                        "breaker.exempt_channels": ["database", "broadcast"],
+                        "breaker.global_hourly_limit": 5000,
+                        "breaker.new_source_hours": 24,
+                        "breaker.security_critical_sources": [
+                            "Illuminate\\Auth\\Notifications\\ResetPassword",
+                            "Illuminate\\Auth\\Notifications\\VerifyEmail",
+                            "Filament\\Auth\\Notifications\\ResetPassword",
+                            "Filament\\Auth\\Notifications\\VerifyEmail",
+                            "Filament\\Auth\\Notifications\\NoticeOfEmailChangeRequest",
+                            "Filament\\Auth\\Notifications\\VerifyEmailChange",
+                            "Filament\\Auth\\MultiFactor\\Email\\Notifications\\VerifyEmailAuthentication",
+                            "Capell\\PrivacyCenter\\Notifications\\PrivacyRequestVerificationNotification"
+                        ],
+                        "breaker.security_hourly_limit": 2000,
+                        "breaker.source_hourly_limit": 500,
+                        "breaker.source_limits": [],
+                        "breaker.spike_floor": 50,
+                        "breaker.spike_multiplier": 10,
+                        "breaker.suspicious_hourly_limit": 20,
+                        "breakers_table_name": "outbound_message_breakers",
+                        "engagement.security_sources": [],
+                        "error_max_length": 500,
+                        "hash_secret": "<secret>",
+                        "health.bounce_rate": 5,
+                        "health.complaint_rate": 0.1,
+                        "health.enabled": true,
+                        "health.failure_rate": 10,
+                        "health.min_sample": 20,
+                        "health.notification_group": "mail_log_health_alerts",
+                        "health.silence_after_hours": 24,
+                        "health.silence_lookback_days": 7,
+                        "health.silence_min_daily_average": 5,
+                        "health.window_hours": 24,
+                        "held_messages_table_name": "outbound_held_messages",
+                        "mailgun.webhook_path": "<path>",
+                        "mailgun.webhook_requests_per_minute": 300,
+                        "mailgun.webhook_signing_key": "<secret>",
+                        "postmark.webhook_password": "<secret>",
+                        "postmark.webhook_path": "<path>",
+                        "postmark.webhook_requests_per_minute": 300,
+                        "postmark.webhook_username": null,
+                        "recipients_table_name": "mail_log_recipients",
+                        "resend.webhook_path": "<path>",
+                        "resend.webhook_requests_per_minute": 300,
+                        "resend.webhook_secret": "<secret>",
+                        "ses.topic_arns": [],
+                        "ses.webhook_path": "<path>",
+                        "ses.webhook_requests_per_minute": 300,
+                        "ses.webhook_tolerance_seconds": 3600,
+                        "sources_table_name": "outbound_message_sources",
+                        "suppressions_table_name": "mail_log_suppressions",
+                        "table_name": "mail_log_entries",
+                        "unconfirmed_after_minutes": 60,
+                        "webhook_tolerance_seconds": 300
+                    }
+                },
+                "config-keys": [
+                    "mail-log",
+                    "mail-log.breaker",
+                    "mail-log.breaker.alerts",
+                    "mail-log.breaker.alerts.mail_to",
+                    "mail-log.breaker.alerts.slack_webhook_url",
+                    "mail-log.breaker.enabled",
+                    "mail-log.breaker.exempt_channels",
+                    "mail-log.breaker.exempt_channels.0",
+                    "mail-log.breaker.exempt_channels.1",
+                    "mail-log.breaker.global_hourly_limit",
+                    "mail-log.breaker.new_source_hours",
+                    "mail-log.breaker.security_critical_sources",
+                    "mail-log.breaker.security_critical_sources.0",
+                    "mail-log.breaker.security_critical_sources.1",
+                    "mail-log.breaker.security_critical_sources.2",
+                    "mail-log.breaker.security_critical_sources.3",
+                    "mail-log.breaker.security_critical_sources.4",
+                    "mail-log.breaker.security_critical_sources.5",
+                    "mail-log.breaker.security_critical_sources.6",
+                    "mail-log.breaker.security_critical_sources.7",
+                    "mail-log.breaker.security_hourly_limit",
+                    "mail-log.breaker.source_hourly_limit",
+                    "mail-log.breaker.source_limits",
+                    "mail-log.breaker.spike_floor",
+                    "mail-log.breaker.spike_multiplier",
+                    "mail-log.breaker.suspicious_hourly_limit",
+                    "mail-log.breakers_table_name",
+                    "mail-log.engagement",
+                    "mail-log.engagement.security_sources",
+                    "mail-log.error_max_length",
+                    "mail-log.hash_secret",
+                    "mail-log.health",
+                    "mail-log.health.bounce_rate",
+                    "mail-log.health.complaint_rate",
+                    "mail-log.health.enabled",
+                    "mail-log.health.failure_rate",
+                    "mail-log.health.min_sample",
+                    "mail-log.health.notification_group",
+                    "mail-log.health.silence_after_hours",
+                    "mail-log.health.silence_lookback_days",
+                    "mail-log.health.silence_min_daily_average",
+                    "mail-log.health.window_hours",
+                    "mail-log.held_messages_table_name",
+                    "mail-log.mailgun",
+                    "mail-log.mailgun.webhook_path",
+                    "mail-log.mailgun.webhook_requests_per_minute",
+                    "mail-log.mailgun.webhook_signing_key",
+                    "mail-log.postmark",
+                    "mail-log.postmark.webhook_password",
+                    "mail-log.postmark.webhook_path",
+                    "mail-log.postmark.webhook_requests_per_minute",
+                    "mail-log.postmark.webhook_username",
+                    "mail-log.recipients_table_name",
+                    "mail-log.resend",
+                    "mail-log.resend.webhook_path",
+                    "mail-log.resend.webhook_requests_per_minute",
+                    "mail-log.resend.webhook_secret",
+                    "mail-log.ses",
+                    "mail-log.ses.topic_arns",
+                    "mail-log.ses.webhook_path",
+                    "mail-log.ses.webhook_requests_per_minute",
+                    "mail-log.ses.webhook_tolerance_seconds",
+                    "mail-log.sources_table_name",
+                    "mail-log.suppressions_table_name",
+                    "mail-log.table_name",
+                    "mail-log.unconfirmed_after_minutes",
+                    "mail-log.webhook_tolerance_seconds"
+                ],
+                "config-values": {
+                    "app.providers": [
+                        "Capell\\MailLog\\Providers\\MailLogServiceProvider",
+                        "Capell\\MailLog\\Providers\\MigrationMetadataServiceProvider",
+                        "Capell\\MailLog\\Providers\\AdminServiceProvider"
+                    ]
+                },
+                "registries": {
+                    "Capell\\Core\\Support\\Migration\\MigrationRootRegistry": {
+                        "roots": {
+                            "capell-app/mail-log": [
+                                {
+                                    "root": "<package>/src/Providers/../../database/migrations",
+                                    "tables": {
+                                        "2026_11_22_000001_create_mail_log_tables": "mail_log_entries",
+                                        "2026_11_23_000001_create_outbound_message_sources_table": "outbound_message_sources",
+                                        "2026_11_23_000100_add_provider_events_and_suppressions": "mail_log_suppressions"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "tagged-consumers": {
+                    "capell.mail-log.suppression-lists": [
+                        "Capell\\MailLog\\Support\\MailLogSuppressionList"
+                    ]
+                },
+                "tags": {
+                    "capell.mail-log.suppression-lists": [
+                        "Capell\\MailLog\\Support\\MailLogSuppressionList"
+                    ]
+                },
+                "views": {
+                    "capell-mail-log": ["<package>/resources/views"]
+                }
+            },
+            "removableUninstalledSurfaces": []
+        }
+    }
+}

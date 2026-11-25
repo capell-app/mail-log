@@ -1,0 +1,22 @@
+{
+    "RecordType": "SpamComplaint",
+    "MessageStream": "outbound",
+    "ID": 42,
+    "Type": "SpamComplaint",
+    "TypeCode": 512,
+    "Name": "Spam complaint",
+    "Tag": "Test",
+    "MessageID": "883953f4-6105-42a2-a16a-77a8eac79483",
+    "Metadata": {},
+    "ServerID": 1234,
+    "Description": "",
+    "Details": "Test spam complaint details",
+    "Email": "john@example.com",
+    "From": "sender@example.com",
+    "BouncedAt": "2026-11-22T17:00:00.0000000Z",
+    "DumpAvailable": true,
+    "Inactive": true,
+    "CanActivate": false,
+    "Subject": "Your sign-in code",
+    "Content": "<Abuse report dump>"
+}
