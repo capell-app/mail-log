@@ -7,10 +7,12 @@ namespace Capell\MailLog\Health;
 use Capell\Core\Contracts\Extensions\ChecksExtensionHealth;
 use Capell\Core\Data\Diagnostics\DoctorCheckResultData;
 use Capell\Core\Enums\Diagnostics\DoctorCheckSeverity;
+use Capell\Core\Facades\CapellCore;
 use Capell\Core\Support\TableName;
 use Capell\MailLog\Listeners\RecordSendingMailListener;
 use Capell\MailLog\Listeners\RecordSentMailListener;
 use Capell\MailLog\Models\MailLogEntry;
+use Capell\MailLog\Providers\MailLogServiceProvider;
 use Capell\MailLog\Settings\MailLogSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Mail\Events\MessageSending;
@@ -40,7 +42,14 @@ final class MailLogHealthCheck implements ChecksExtensionHealth
     {
         $check = new self;
 
+        // Without the installed runtime none of the other checks can pass, and the webhook routes are absent, so a
+        // configured provider sees a bare 405. Name the missing install instead of six failures that hide it.
+        if (! $check->isPackageInstalled()) {
+            return collect([$check->installedRuntimeCheck()]);
+        }
+
         return collect([
+            $check->installedRuntimeCheck(),
             $check->storageTablesCheck(),
             $check->mailListenersCheck(),
             $check->postmarkWebhookCheck(),
@@ -53,6 +62,28 @@ final class MailLogHealthCheck implements ChecksExtensionHealth
     public static function passed(): bool
     {
         return self::runDiagnostics()->every(static fn (DoctorCheckResultData $result): bool => $result->passed);
+    }
+
+    public function installedRuntimeCheck(): DoctorCheckResultData
+    {
+        $installed = $this->isPackageInstalled();
+
+        return $this->result(
+            'mail.log.installed',
+            $installed,
+            __('capell-mail-log::package.health.installed.label'),
+            $installed ? __('capell-mail-log::package.health.installed.ready') : __('capell-mail-log::package.health.installed.not_ready'),
+            __('capell-mail-log::package.health.installed.remediation', ['package' => MailLogServiceProvider::$packageName]),
+        );
+    }
+
+    public function isPackageInstalled(): bool
+    {
+        try {
+            return CapellCore::isPackageInstalled(MailLogServiceProvider::$packageName);
+        } catch (Throwable) {
+            return false;
+        }
     }
 
     public function storageTablesCheck(): DoctorCheckResultData

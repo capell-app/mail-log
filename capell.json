@@ -6,6 +6,7 @@
     "kind": "package",
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
+    "launchStatus": "preview",
     "description": "A read-only admin list of every email the site sends, with its delivery outcome, kept without message bodies or readable addresses.",
     "product": {
         "group": "Capell Operations",
@@ -328,7 +329,13 @@
                 "answer": "Ninety days by default. A daily clean-up removes older rows, which relies on the Laravel scheduler running."
             }
         ],
-        "screenshots": [],
+        "screenshots": [
+            {
+                "path": "docs/screenshots/mail-log-messages.png",
+                "alt": "The Mail Log list in the Capell admin showing six sent messages with delivered, bounced and marked as spam outcomes",
+                "caption": "Check what happened to each email the site sent, without storing message bodies or readable addresses."
+            }
+        ],
         "categories": ["admin", "operations"]
     },
     "contributionTraceability": {

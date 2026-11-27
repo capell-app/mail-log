@@ -23,7 +23,7 @@ What the status tells you:
 
 ## Connecting Postmark delivery reports
 
-1. Choose a username and a long random password and set them as `MAIL_LOG_POSTMARK_WEBHOOK_USERNAME` and `MAIL_LOG_POSTMARK_WEBHOOK_PASSWORD` on the server.
+1. Choose a username and a long random password and set them as `MAIL_LOG_POSTMARK_WEBHOOK_USERNAME` and `MAIL_LOG_POSTMARK_WEBHOOK_PASSWORD` on the server. If the site caches its configuration, run `php artisan config:cache` afterwards: until you do, the site keeps the old values and refuses Postmark's requests.
 2. In Postmark, open the server's outbound message stream, add a webhook to `https://<your-site>/capell/webhooks/mail-log/postmark`, enter the same username and password under Basic auth, and tick Delivery, Bounce and Spam Complaint.
 3. Send a test from Postmark. Requests with missing or wrong credentials are refused and change nothing.
 
@@ -70,6 +70,7 @@ Addresses are hashed with the site's application key unless `CAPELL_MAIL_LOG_HAS
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | The list is empty although the site sends email              | Logging is switched off, or the package tables are missing                   | Check the Mail Log settings, then ask your developer to run `php artisan capell:doctor` and read the mail log checks                                                           |
 | Rows stay at Sent and never show Delivered or Bounced        | Postmark delivery reports are not reaching the site, or fail to authenticate | Ask your developer to check `MAIL_LOG_POSTMARK_WEBHOOK_USERNAME`, `MAIL_LOG_POSTMARK_WEBHOOK_PASSWORD` and the webhook URL, which ends in `/capell/webhooks/mail-log/postmark` |
+| Postmark reports a 405 error when it calls the webhook       | Mail Log is present but not installed, so the webhook address does not exist | Ask your developer to run `php artisan capell:doctor` and read the Mail Log checks, then install the extension with `php artisan capell:extension-install capell-app/mail-log` |
 | A row is Failed because the mailer never confirmed the email | The process sending it stopped before the mail service answered              | Ask your developer to read the queue worker and server logs from the time on the row                                                                                           |
 | Old rows are not removed                                     | The daily clean-up needs the Laravel scheduler                               | Ask your developer to check the scheduler, or run `php artisan capell:mail-log-prune` to remove them now                                                                       |
 

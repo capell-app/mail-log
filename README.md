@@ -10,8 +10,8 @@ The text of a sent email is never stored. Addresses are kept only as a code, so 
 
 Only global administrators with the right permission can open the list, which is read-only. Entries are kept for 90 days by default. Change that in the settings. Old entries are removed by a daily clean-up, which needs the scheduler running on your server.
 
-- **Price and availability:** Not yet listed on the Capell Marketplace; price and availability are published with the listing.
-- **Licence:** Published with the Marketplace listing.
+- **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/mail-log).
+- **Licence:** Check the licence terms on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/mail-log).
 - **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.79`, `laravel/framework ^12.61.1|^13.12.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-package-tools ^1.14.1`, `spatie/laravel-settings ^3.4`.
 - **Install:** `composer require capell-app/mail-log:@beta`.
 
@@ -39,13 +39,9 @@ Listeners on Laravel's MessageSending and MessageSent events record every messag
 
 ## Screens And Workflow
 
-Docs gap: add `docs/screenshots.json` before promoting this package with visual workflow claims.
+![Mail Log list showing each message's delivery outcome](docs/screenshots/mail-log-messages.png)
 
-- Admin index screen if the package has a Filament resource.
-- Create/edit screen if editors create records.
-- Settings/configuration screen when settings exist.
-- Frontend output when the package renders public pages.
-- Package detail or install intent screen when marketplace-owned.
+- Mail Log list showing each message's delivery outcome (admin).
 
 ## Install Impact
 

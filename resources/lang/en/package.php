@@ -212,6 +212,12 @@ return [
     ],
 
     'health' => [
+        'installed' => [
+            'label' => 'Mail Log: package installed',
+            'ready' => 'Mail Log is installed, so its recording, webhooks and admin pages are active.',
+            'not_ready' => 'Mail Log is present but not installed, so no email is recorded and its provider webhook addresses do not exist. A provider calling them is refused, usually with a 405 error.',
+            'remediation' => 'Run php artisan capell:extension-install :package, then rebuild the configuration cache with php artisan config:cache if the site caches its configuration.',
+        ],
         'storage' => [
             'label' => 'Mail Log: database tables present',
             'ready' => 'The mail log tables are present and recording outgoing email.',
@@ -229,7 +235,7 @@ return [
             'ready' => 'The Postmark webhook credentials are set, so deliveries, bounces and spam reports are recorded.',
             'not_used' => 'The site does not send through Postmark, so no delivery webhook is needed.',
             'not_ready' => 'The site sends through Postmark but the webhook credentials are not set, so deliveries and bounces are not recorded.',
-            'remediation' => 'Set MAIL_LOG_POSTMARK_WEBHOOK_USERNAME and MAIL_LOG_POSTMARK_WEBHOOK_PASSWORD, then add a Postmark webhook for Delivery, Bounce and Spam Complaint that uses the same Basic-auth credentials.',
+            'remediation' => 'Set MAIL_LOG_POSTMARK_WEBHOOK_USERNAME and MAIL_LOG_POSTMARK_WEBHOOK_PASSWORD, then add a Postmark webhook for Delivery, Bounce and Spam Complaint that uses the same Basic-auth credentials. If the site caches its configuration, run php artisan config:cache afterwards so the new values are read.',
         ],
         'fallback' => [
             'label' => 'Mail Log: fallback mailer',

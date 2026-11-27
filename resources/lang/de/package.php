@@ -212,6 +212,12 @@ return [
     ],
 
     'health' => [
+        'installed' => [
+            'label' => 'Mail-Protokoll: Paket installiert',
+            'ready' => 'Das Mail-Protokoll ist installiert, daher sind Erfassung, Webhooks und Admin-Seiten aktiv.',
+            'not_ready' => 'Das Mail-Protokoll ist vorhanden, aber nicht installiert. Es werden keine E-Mails erfasst und die Webhook-Adressen der Anbieter existieren nicht. Ein Anbieter, der sie aufruft, wird abgewiesen, meist mit einem 405-Fehler.',
+            'remediation' => 'Führen Sie php artisan capell:extension-install :package aus und erstellen Sie danach den Konfigurations-Cache mit php artisan config:cache neu, falls die Website ihre Konfiguration zwischenspeichert.',
+        ],
         'storage' => [
             'label' => 'Mail-Protokoll: Datenbanktabellen vorhanden',
             'ready' => 'Die Tabellen des Mail-Protokolls sind vorhanden und erfassen ausgehende E-Mails.',
@@ -229,7 +235,7 @@ return [
             'ready' => 'Die Zugangsdaten für den Postmark-Webhook sind gesetzt, Zustellungen, Bounces und Spam-Meldungen werden erfasst.',
             'not_used' => 'Die Website sendet nicht über Postmark, ein Zustell-Webhook ist nicht nötig.',
             'not_ready' => 'Die Website sendet über Postmark, aber die Webhook-Zugangsdaten fehlen, Zustellungen und Bounces werden nicht erfasst.',
-            'remediation' => 'Setzen Sie MAIL_LOG_POSTMARK_WEBHOOK_USERNAME und MAIL_LOG_POSTMARK_WEBHOOK_PASSWORD und legen Sie in Postmark einen Webhook für Delivery, Bounce und Spam Complaint mit denselben Basic-Auth-Zugangsdaten an.',
+            'remediation' => 'Setzen Sie MAIL_LOG_POSTMARK_WEBHOOK_USERNAME und MAIL_LOG_POSTMARK_WEBHOOK_PASSWORD und legen Sie in Postmark einen Webhook für Delivery, Bounce und Spam Complaint mit denselben Basic-Auth-Zugangsdaten an. Speichert die Website ihre Konfiguration zwischen, führen Sie danach php artisan config:cache aus, damit die neuen Werte gelesen werden.',
         ],
         'fallback' => [
             'label' => 'Mail-Log: Ausweich-Mailer',

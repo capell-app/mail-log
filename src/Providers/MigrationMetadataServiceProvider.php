@@ -15,6 +15,8 @@ final class MigrationMetadataServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__ . '/../../config/mail-log.php', 'mail-log');
+        // The health check runs for a present but uninstalled package, before the runtime provider loads these.
+        $this->loadTranslationsFrom(__DIR__ . '/../../resources/lang', 'capell-mail-log');
 
         $this->callAfterResolving(MigrationRootRegistry::class, static function (MigrationRootRegistry $registry): void {
             $registry->register('capell-app/mail-log', __DIR__ . '/../../database/migrations', [

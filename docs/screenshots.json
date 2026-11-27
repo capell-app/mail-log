@@ -5,5 +5,40 @@
     "provenancePolicy": "runner-only-v1",
     "requiresInstalledPackage": true,
     "outputDirectory": "packages/mail-log/docs/screenshots",
-    "entries": []
+    "entries": [
+        {
+            "id": "mail-log-messages",
+            "title": "Mail Log list showing each message's delivery outcome.",
+            "package": "mail-log",
+            "surface": "admin",
+            "targetType": "admin-resource",
+            "target": "/admin/mail-log/messages",
+            "required": false,
+            "notes": "Six messages sent through the real mailer and recorded by the Mail Log listeners. Delivered, bounced and complained outcomes are applied with the provider event action the webhooks use. Recipients are synthetic example.test addresses and are stored only as hashes.",
+            "useCase": "An administrator checks whether a message the site sent was delivered, bounced or never confirmed.",
+            "screenshotPath": "packages/mail-log/docs/screenshots/mail-log-messages.png",
+            "scenario": "admin-index",
+            "url": "/screenshot-fixtures/mail-log/messages",
+            "waitFor": ".fi-ta-table tbody tr",
+            "fullPage": true,
+            "maxHeight": 1090,
+            "evidenceKind": "installed-app-filament-capture",
+            "fixtureKind": "installed-app-disposable-seed",
+            "user": "admin",
+            "colorSchemes": ["light"],
+            "requiresPackages": ["capell-app/mail-log"]
+        }
+    ],
+    "notCaptured": [
+        {
+            "id": "mail-log-catalogue",
+            "surface": "admin",
+            "reason": "The catalogue lists every notification Capell packages can send, so its rows are mostly other packages' messages and its columns clip at the capture width; it does not show Mail Log's own value."
+        },
+        {
+            "id": "mail-log-held-messages",
+            "surface": "admin",
+            "reason": "Held messages exist only after the circuit breaker trips on a real spike; a disposable fixture would have to fabricate that state, so it is not captured."
+        }
+    ]
 }

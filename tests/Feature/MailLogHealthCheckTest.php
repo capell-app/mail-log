@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Facades\CapellCore;
 use Capell\MailLog\Enums\MailLogStatus;
 use Capell\MailLog\Health\MailLogHealthCheck;
 use Capell\MailLog\Models\MailLogEntry;
 use Capell\MailLog\Models\MailLogRecipient;
+use Capell\MailLog\Providers\MailLogServiceProvider;
 use Capell\MailLog\Settings\MailLogSettings;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -14,6 +16,7 @@ it('passes on a working install with no Postmark mailer', function (): void {
     // Catches: a healthy install reporting a problem.
     expect(MailLogHealthCheck::passed())->toBeTrue()
         ->and(MailLogHealthCheck::runDiagnostics()->pluck('id')->all())->toBe([
+            'mail.log.installed',
             'mail.log.storage.tables',
             'mail.log.mail.listeners',
             'mail.log.postmark.webhook',
@@ -21,6 +24,25 @@ it('passes on a working install with no Postmark mailer', function (): void {
             'mail.log.purge',
             'mail.log.hash_secret',
         ]);
+});
+
+it('names the missing install when the package is present but not installed', function (): void {
+    // Catches: a site with the webhook env set but no Mail Log runtime, where Postmark only sees a 405 and the doctor
+    // reports nothing that says the extension was never installed.
+    CapellCore::forcePackageInstalled(MailLogServiceProvider::$packageName, false);
+
+    try {
+        $results = MailLogHealthCheck::runDiagnostics();
+        $result = $results->sole();
+
+        expect($result->id)->toBe('mail.log.installed')
+            ->and($result->passed)->toBeFalse()
+            ->and($result->message)->toContain('not installed')
+            ->and($result->remediation)->toContain('capell:extension-install capell-app/mail-log')
+            ->and(MailLogHealthCheck::passed())->toBeFalse();
+    } finally {
+        CapellCore::forcePackageInstalled(MailLogServiceProvider::$packageName);
+    }
 });
 
 it('declares its health check in the manifest for the diagnostics report', function (): void {
