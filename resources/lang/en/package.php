@@ -259,7 +259,7 @@ return [
         ],
     ],
     'source_health' => [
-        'command_result' => ':opened alert(s) opened and :resolved cleared.',
+        'command_result' => 'Alerts opened: :opened. Alerts cleared: :resolved.',
         'notification_group' => [
             'label' => 'Mail health alerts',
             'description' => 'Get a notice when a message source bounces, draws spam complaints, fails or stops sending, and another when it recovers.',

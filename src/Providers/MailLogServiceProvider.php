@@ -107,6 +107,7 @@ final class MailLogServiceProvider extends AbstractPackageServiceProvider
                 '2026_11_23_000002_create_outbound_message_breaker_tables',
                 '2026_11_24_000001_add_fallback_columns_to_mail_log_entries',
                 '2026_11_24_000100_add_source_health_monitoring',
+                '2026_11_25_000001_add_recipient_hashes_to_held_messages',
             ]);
     }
 

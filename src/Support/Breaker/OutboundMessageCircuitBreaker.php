@@ -114,6 +114,18 @@ final class OutboundMessageCircuitBreaker
             && in_array($source->sourceClass, $this->securityCriticalSources(), true);
     }
 
+    /**
+     * Read a numeric setting whether it is written as an integer, a float or a numeric env string.
+     * `Config::float()` refuses the integer the shipped config uses, which threw on every send from a
+     * source with a baseline and left that mail unlogged and unguarded.
+     */
+    private static function number(string $key, float $default): float
+    {
+        $value = Config::get($key, $default);
+
+        return is_numeric($value) ? (float) $value : $default;
+    }
+
     private function overLimit(OutboundMessageSourceData $source, bool $critical, int $count): ?OutboundMessageHoldReason
     {
         /** @var array<string, int> $overrides */
@@ -136,7 +148,7 @@ final class OutboundMessageCircuitBreaker
         $baseline = $row instanceof OutboundMessageSource ? $row->hourlyBaseline() : 0.0;
 
         if ($baseline > 0) {
-            $spike = max(Config::integer('mail-log.breaker.spike_floor', 50), (int) ceil($baseline * Config::float('mail-log.breaker.spike_multiplier', 10)));
+            $spike = max(Config::integer('mail-log.breaker.spike_floor', 50), (int) ceil($baseline * self::number('mail-log.breaker.spike_multiplier', 10.0)));
 
             if ($count > $spike) {
                 return OutboundMessageHoldReason::Spike;

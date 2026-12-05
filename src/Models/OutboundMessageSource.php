@@ -10,7 +10,8 @@ use Capell\Core\Enums\Messaging\OutboundMessageKind;
 use Capell\Core\Support\TableName;
 use Capell\MailLog\Support\SecurityMessageSources;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Config;
 use Override;
@@ -36,11 +37,12 @@ use Override;
  * @property int|null $reviewed_by
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- *
- * @method static Builder<static>|OutboundMessageSource query()
  */
 final class OutboundMessageSource extends Model
 {
+    /** @use HasFactory<Factory<static>> */
+    use HasFactory;
+
     protected $guarded = ['id'];
 
     #[Override]

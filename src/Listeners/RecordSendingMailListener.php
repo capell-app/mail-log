@@ -18,7 +18,7 @@ use Throwable;
 
 /**
  * Logging must never stop mail; only the circuit breaker may hold it, and held mail is logged when
- * it is released. A failure here is written to the application log, by exception class only, and
+ * it is released. A failure here is written to the application log, by exception class and throw site only, and
  * the message is sent unlogged. It is not reported through the exception handler,
  * whose own mail would arrive back here.
  *
@@ -55,7 +55,7 @@ final class RecordSendingMailListener
                 RecordOutgoingMailAction::run($event->message, $event->data, $source);
             }
         } catch (Throwable $throwable) {
-            Log::warning('Mail log could not record an outgoing message.', ['exception' => $throwable::class]);
+            Log::warning('Mail log could not record an outgoing message.', ['exception' => $throwable::class, 'at' => basename($throwable->getFile()) . ':' . $throwable->getLine()]);
         }
 
         return $allowed ? null : false;

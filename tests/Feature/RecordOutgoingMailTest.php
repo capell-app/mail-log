@@ -13,6 +13,7 @@ use Capell\MailLog\Tests\Fixtures\MailLogTestMailable;
 use Capell\MailLog\Tests\Fixtures\MailLogTestNotification;
 use Capell\MailLog\Tests\Fixtures\QueuedMailLogTestNotification;
 use Capell\MailLog\Tests\Fixtures\ThrowingTransport;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -20,6 +21,9 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\Mailer\Exception\TransportException;
+
+// The storage-failure scenarios drop mail-log tables before exercising real mail delivery.
+uses(UsesIsolatedMigrationDatabase::class);
 
 function useThrowingMailer(string $message): void
 {

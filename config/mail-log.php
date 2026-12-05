@@ -47,7 +47,7 @@ return [
         'source_hourly_limit' => 500,
 
         // A source is also held when it sends more than this multiple of its usual hourly rate, and at least the floor.
-        'spike_multiplier' => 10,
+        'spike_multiplier' => 10.0,
         'spike_floor' => 50,
 
         // Raw mail with no class behind it, and sources first seen within the last day, are held much sooner.

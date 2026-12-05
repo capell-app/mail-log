@@ -12,9 +12,11 @@ use Capell\MailLog\Models\OutboundHeldMessage;
 use Capell\MailLog\Models\OutboundMessageBreaker;
 use Capell\MailLog\Models\OutboundMessageSource;
 use Capell\MailLog\Notifications\OutboundMessagesHeldNotification;
+use Capell\MailLog\Tests\Fixtures\GlobalReaderUser;
 use Capell\MailLog\Tests\Fixtures\MailLogTestMailable;
 use Capell\Tests\Fixtures\Models\User;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Collection;
@@ -23,11 +25,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Message;
+
+// The fail-closed scenario drops held-message storage before sending another mail burst.
+uses(UsesIsolatedMigrationDatabase::class);
 
 uses(CreatesAdminUser::class);
 
@@ -39,23 +46,6 @@ beforeEach(function (): void {
 afterEach(function (): void {
     ResetPassword::$createUrlCallback = null;
 });
-
-final class GlobalReaderUser extends User
-{
-    protected $table = 'users';
-
-    protected string $guard_name = 'web';
-
-    public function isGlobalAdmin(): bool
-    {
-        return true;
-    }
-
-    public function getMorphClass(): string
-    {
-        return User::class;
-    }
-}
 
 function breakerAdmin(): User
 {
@@ -144,6 +134,23 @@ it('sends normal traffic from an established source without holding anything', f
     expect(deliveredMail())->toHaveCount(31)
         ->and(OutboundHeldMessage::query()->count())->toBe(0)
         ->and(OutboundMessageBreaker::query()->count())->toBe(0);
+});
+
+it('holds a spike from an established source when the spike multiplier is configured as an integer', function (): void {
+    // Catches: Config::float() refusing the integer 10 the shipped config uses, which threw inside the breaker,
+    // so every message from a source with a baseline was sent unguarded and left out of the mail log.
+    // The spike trips the source, so the message after it is held as SourceHeld.
+    config()->set('mail-log.breaker.spike_multiplier', 2);
+    config()->set('mail-log.breaker.spike_floor', 3);
+    Mail::to('person@example.com')->send(new MailLogTestMailable);
+    OutboundMessageSource::query()->sole()->forceFill(['first_seen_at' => now()->subDays(3), 'hourly_baseline' => 1])->save();
+
+    foreach (range(1, 4) as $n) {
+        Mail::to('person' . $n . '@example.com')->send(new MailLogTestMailable);
+    }
+
+    expect(OutboundHeldMessage::query()->pluck('reason')->all())->toBe([OutboundMessageHoldReason::Spike, OutboundMessageHoldReason::SourceHeld])
+        ->and(MailLogEntry::query()->count())->toBe(3);
 });
 
 it('releases exactly the held messages, each once, however often release is asked for', function (): void {
@@ -244,7 +251,7 @@ it('lets only administrators who may manage held messages release them from the 
         ->and($held->fresh()?->status)->toBe(HeldOutboundMessageStatus::Released);
 });
 
-it('does not let raw mail skip the check or pose as sign-in mail by setting Laravel\'s notification data key', function (): void {
+it("does not let raw mail skip the check or pose as sign-in mail by setting Laravel's notification data key", function (): void {
     // Catches: injected code adding __laravel_notification to raw mail data to bypass the breaker or the global pause.
     SetOutboundMessageBreakerAction::run(OutboundMessageBreaker::GLOBAL_SCOPE, true);
 

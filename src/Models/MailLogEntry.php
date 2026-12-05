@@ -7,7 +7,8 @@ namespace Capell\MailLog\Models;
 use Capell\Core\Support\TableName;
 use Capell\MailLog\Enums\MailLogStatus;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Config;
@@ -44,11 +45,12 @@ use Override;
  * @property string|null $origin_name
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
- *
- * @method static Builder<static>|MailLogEntry query()
  */
 final class MailLogEntry extends Model
 {
+    /** @use HasFactory<Factory<static>> */
+    use HasFactory;
+
     protected $guarded = ['id'];
 
     #[Override]

@@ -9,8 +9,12 @@ use Capell\MailLog\Models\MailLogEntry;
 use Capell\MailLog\Models\MailLogRecipient;
 use Capell\MailLog\Providers\MailLogServiceProvider;
 use Capell\MailLog\Settings\MailLogSettings;
+use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+
+// The missing-storage scenario drops mail recipients before running the storage diagnostic.
+uses(UsesIsolatedMigrationDatabase::class);
 
 it('passes on a working install with no Postmark mailer', function (): void {
     // Catches: a healthy install reporting a problem.
