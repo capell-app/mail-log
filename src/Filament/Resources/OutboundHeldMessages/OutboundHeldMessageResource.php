@@ -87,8 +87,7 @@ final class OutboundHeldMessageResource extends Resource
             ->filters([
                 SelectFilter::make('status')
                     ->label(__('capell-mail-log::package.breaker.fields.status'))
-                    ->options(collect(HeldOutboundMessageStatus::cases())->mapWithKeys(static fn (HeldOutboundMessageStatus $status): array => [$status->value => (string) __('capell-mail-log::package.breaker.statuses.' . $status->value)])->all())
-                    ->default(HeldOutboundMessageStatus::Held->value),
+                    ->options(collect(HeldOutboundMessageStatus::cases())->mapWithKeys(static fn (HeldOutboundMessageStatus $status): array => [$status->value => (string) __('capell-mail-log::package.breaker.statuses.' . $status->value)])->all()),
             ])
             ->recordActions([
                 self::releaseAction(Action::make('release'))

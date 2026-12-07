@@ -287,3 +287,35 @@ it('does not send a message it decided to hold when the held message cannot be s
 
     expect(deliveredMail())->toHaveCount(5);
 });
+
+it('lists held messages under a held tab with a badge and keeps released ones out of it', function (): void {
+    // Catches: the held tab showing messages that were already decided, or a badge counting them.
+    test()->actingAs(breakerAdmin());
+    $makeHeldMessage = static fn (HeldOutboundMessageStatus $status): OutboundHeldMessage => OutboundHeldMessage::query()->create([
+        'source_key' => 'mailable|tabs-test|mail',
+        'reason' => OutboundMessageHoldReason::Paused,
+        'status' => $status,
+        'held_at' => now(),
+    ]);
+    $held = $makeHeldMessage(HeldOutboundMessageStatus::Held);
+    $released = $makeHeldMessage(HeldOutboundMessageStatus::Released);
+    $discarded = $makeHeldMessage(HeldOutboundMessageStatus::Discarded);
+
+    $list = Livewire::test(ListOutboundHeldMessages::class)
+        ->assertSeeText([
+            __('capell-mail-log::package.tabs.all'),
+            __('capell-mail-log::package.breaker.statuses.held'),
+        ]);
+
+    $page = $list->instance();
+    throw_unless($page instanceof ListOutboundHeldMessages, LogicException::class);
+    expect($page->getCachedTabs()['held']->getBadge())->toEqual(1)
+        ->and($list->get('activeTab'))->toBe('held');
+
+    $list->set('activeTab', 'held')
+        ->assertCanSeeTableRecords([$held])
+        ->assertCanNotSeeTableRecords([$released, $discarded]);
+
+    $list->set('activeTab', 'all')
+        ->assertCanSeeTableRecords([$held, $released, $discarded]);
+});

@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Capell\MailLog\Filament\Resources\OutboundHeldMessages\Pages;
 
 use Capell\MailLog\Actions\SetOutboundMessageBreakerAction;
+use Capell\MailLog\Enums\HeldOutboundMessageStatus;
 use Capell\MailLog\Filament\Resources\OutboundHeldMessages\OutboundHeldMessageResource;
 use Capell\MailLog\Models\OutboundHeldMessage;
 use Capell\MailLog\Models\OutboundMessageBreaker;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Override;
 
@@ -26,6 +29,31 @@ final class ListOutboundHeldMessages extends ListRecords
     public static function getResource(): string
     {
         return OutboundHeldMessageResource::class;
+    }
+
+    /** @return array<string, Tab> */
+    #[Override]
+    public function getTabs(): array
+    {
+        $heldCount = self::getResource()::getEloquentQuery()
+            ->reorder()
+            ->where('status', HeldOutboundMessageStatus::Held)
+            ->count();
+
+        return [
+            'all' => Tab::make(__('capell-mail-log::package.tabs.all')),
+            'held' => Tab::make(__('capell-mail-log::package.breaker.statuses.held'))
+                ->badge($heldCount ?: null)
+                ->badgeColor('warning')
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', HeldOutboundMessageStatus::Held)),
+        ];
+    }
+
+    /** Open on the messages waiting for a decision; "All" shows the decided ones too. */
+    #[Override]
+    public function getDefaultActiveTab(): string
+    {
+        return 'held';
     }
 
     #[Override]

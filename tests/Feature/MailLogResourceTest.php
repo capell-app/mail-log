@@ -150,3 +150,45 @@ it('sits under the developer navigation group with translated labels', function 
         ->and(MailLogEntryResource::getModelLabel())->toBe('Logged email')
         ->and(MailLogEntryResource::getPluralModelLabel())->toBe('Mail log');
 });
+
+it('splits the mail log into failed, bounced and marked as spam tabs with badges', function (): void {
+    // Catches: a tab filtering on the wrong status, or a badge counting rows the tab does not show.
+    actingAsMailLogViewer();
+
+    $failed = mailLogRow(['status' => MailLogStatus::Failed, 'subject' => 'Failed row']);
+    $bounced = mailLogRow(['status' => MailLogStatus::Bounced, 'subject' => 'Bounced row']);
+    $complained = mailLogRow(['status' => MailLogStatus::Complained, 'subject' => 'Complained row']);
+    $delivered = mailLogRow(['status' => MailLogStatus::Delivered, 'subject' => 'Delivered row']);
+
+    $list = Livewire::test(ListMailLogEntries::class)
+        ->assertSeeText([
+            __('capell-mail-log::package.tabs.all'),
+            __('capell-mail-log::package.status.failed'),
+            __('capell-mail-log::package.status.bounced'),
+            __('capell-mail-log::package.status.complained'),
+        ]);
+
+    $page = $list->instance();
+
+    throw_unless($page instanceof ListMailLogEntries, LogicException::class);
+
+    $tabs = $page->getCachedTabs();
+    expect($tabs['failed']->getBadge())->toEqual(1)
+        ->and($tabs['bounced']->getBadge())->toEqual(1)
+        ->and($tabs['complained']->getBadge())->toEqual(1);
+
+    $list->set('activeTab', 'failed')
+        ->assertCanSeeTableRecords([$failed])
+        ->assertCanNotSeeTableRecords([$bounced, $complained, $delivered]);
+
+    $list->set('activeTab', 'bounced')
+        ->assertCanSeeTableRecords([$bounced])
+        ->assertCanNotSeeTableRecords([$failed, $complained, $delivered]);
+
+    $list->set('activeTab', 'complained')
+        ->assertCanSeeTableRecords([$complained])
+        ->assertCanNotSeeTableRecords([$failed, $bounced, $delivered]);
+
+    $list->set('activeTab', 'all')
+        ->assertCanSeeTableRecords([$failed, $bounced, $complained, $delivered]);
+});

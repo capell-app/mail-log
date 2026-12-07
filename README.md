@@ -12,7 +12,7 @@ Only global administrators with the right permission can open the list, which is
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/mail-log).
 - **Licence:** Check the licence terms on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/mail-log).
-- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.80`, `laravel/framework ^12.61.1|^13.12.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-package-tools ^1.14.1`, `spatie/laravel-settings ^3.4`.
+- **Requires:** `PHP ^8.4`, `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.87`, `laravel/framework ^12.61.1|^13.12.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-package-tools ^1.14.1`, `spatie/laravel-settings ^3.4`.
 - **Install:** `composer require capell-app/mail-log:@beta`.
 
 ## Quick Start
@@ -32,7 +32,7 @@ Listeners on Laravel's MessageSending and MessageSent events record every messag
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.80`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/admin ^1.0.78`, `capell-app/core ^1.0.87`.
 - Run migrations before opening package resources or public routes.
 - Review middleware, throttling, signatures, and public-output safety in `routes/webhooks.php` before exposing routes.
 - Keep the host Laravel scheduler running so package-registered schedules can execute: `capell:mail-log-breaker-baselines (hourly; package registered)`, `capell:mail-log-discover (daily; package registered)`, `capell:mail-log-health (hourly; package registered)`, `capell:mail-log-prune (daily; package registered)`.

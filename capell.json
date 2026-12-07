@@ -32,16 +32,19 @@
     "contributes": [
         {
             "type": "admin-resource",
+            "label": "Mail log",
             "class": "Capell\\MailLog\\Manifest\\MailLogAdminResourcesContribution",
             "resourceClass": "Capell\\MailLog\\Filament\\Resources\\MailLogEntries\\MailLogEntryResource"
         },
         {
             "type": "admin-resource",
+            "label": "Message catalogue",
             "class": "Capell\\MailLog\\Manifest\\MailLogAdminResourcesContribution",
             "resourceClass": "Capell\\MailLog\\Filament\\Resources\\OutboundMessageSources\\OutboundMessageSourceResource"
         },
         {
             "type": "admin-resource",
+            "label": "Held messages",
             "class": "Capell\\MailLog\\Manifest\\MailLogAdminResourcesContribution",
             "resourceClass": "Capell\\MailLog\\Filament\\Resources\\OutboundHeldMessages\\OutboundHeldMessageResource"
         },
@@ -142,11 +145,15 @@
         },
         {
             "type": "admin-page",
+            "label": "Spam complaints",
             "class": "Capell\\MailLog\\Manifest\\MailLogAdminPageContribution",
             "pageClass": "Capell\\MailLog\\Filament\\Pages\\SpamComplaintsPage",
             "labelKey": "capell-mail-log::package.complaints.navigation"
         }
     ],
+    "uninstall": {
+        "dataBehaviour": "keeps"
+    },
     "database": {
         "migrations": true,
         "settings": true,

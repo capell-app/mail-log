@@ -13,6 +13,10 @@ return [
         'suppressed' => 'Suppressed',
     ],
 
+    'tabs' => [
+        'all' => 'All',
+    ],
+
     'resource' => [
         'navigation' => 'Mail log',
         'singular' => 'Logged email',

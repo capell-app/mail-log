@@ -13,6 +13,10 @@ return [
         'suppressed' => 'Unterdrückt',
     ],
 
+    'tabs' => [
+        'all' => 'Alle',
+    ],
+
     'resource' => [
         'navigation' => 'Mail-Protokoll',
         'singular' => 'Protokollierte E-Mail',
