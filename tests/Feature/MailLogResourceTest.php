@@ -7,6 +7,7 @@ use BezhanSalleh\FilamentShield\Support\Utils;
 use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\MailLog\Enums\MailLogRecipientKind;
 use Capell\MailLog\Enums\MailLogStatus;
+use Capell\MailLog\Filament\Clusters\MailLogCluster;
 use Capell\MailLog\Filament\Resources\MailLogEntries\MailLogEntryResource;
 use Capell\MailLog\Filament\Resources\MailLogEntries\Pages\ListMailLogEntries;
 use Capell\MailLog\Filament\Resources\MailLogEntries\Pages\ViewMailLogEntry;
@@ -145,10 +146,15 @@ it('shows one message with its timeline and reason but no recipient address', fu
 
 it('sits under the developer navigation group with translated labels', function (): void {
     // Catches: untranslated or misplaced navigation.
-    expect(MailLogEntryResource::getNavigationLabel())->toBe('Mail log')
-        ->and(MailLogEntryResource::getNavigationGroup())->toBe(NavigationGroupEnum::Developer)
+    expect(MailLogEntryResource::getNavigationLabel())->toBe('Sent mail')
+        ->and(MailLogEntryResource::getCluster())->toBe(MailLogCluster::class)
+        ->and(MailLogCluster::getNavigationGroup())->toBe(NavigationGroupEnum::Developer)
         ->and(MailLogEntryResource::getModelLabel())->toBe('Logged email')
-        ->and(MailLogEntryResource::getPluralModelLabel())->toBe('Mail log');
+        ->and(MailLogEntryResource::getPluralModelLabel())->toBe('Sent mail')
+        // Catches: the breadcrumb reading "Mail log, Mail log, List" because the cluster and its first screen shared a name.
+        ->and(MailLogEntryResource::getPluralModelLabel())->not->toBe(MailLogCluster::getClusterBreadcrumb())
+        // Catches: the heading and breadcrumb reading "Sent Mail" because Filament title-cases the plural label.
+        ->and(MailLogEntryResource::getTitleCasePluralModelLabel())->toBe('Sent mail');
 });
 
 it('splits the mail log into failed, bounced and marked as spam tabs with badges', function (): void {

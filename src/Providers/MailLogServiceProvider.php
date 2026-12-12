@@ -193,7 +193,7 @@ final class MailLogServiceProvider extends AbstractPackageServiceProvider
         $this->surface()->settingsSchema('mail_log', MailLogSettingsSchema::class);
         CapellAdmin::registerExtensionManagementSurface(ExtensionManagementSurfaceData::settings(
             packageName: self::$packageName,
-            label: 'capell-mail-log::package.resource.navigation',
+            label: 'capell-mail-log::cluster.label',
             settingsGroup: 'mail_log',
             icon: 'heroicon-o-envelope',
         ));

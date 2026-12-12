@@ -23,6 +23,7 @@ use Filament\Notifications\DatabaseNotification as FilamentDatabaseNotification;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\WithConsoleEvents;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
@@ -103,6 +104,20 @@ it('creates exactly one catalogue row and one admin notification the first time 
         ->and(MailLogEntry::query()->pluck('source_key')->unique()->all())->toBe([$source->source_key])
         ->and($admin->notifications()->count())->toBe(1)
         ->and($bystander->notifications()->count())->toBe(0);
+});
+
+it('counts a notification sent inside the caller\'s transaction only once that transaction commits', function (): void {
+    // Catches: the send count written inside the caller's transaction, which holds the source row
+    // lock for the caller's whole transaction, and whose lock or snapshot conflict ends that
+    // transaction after the message has gone (production: "There is no active transaction").
+    $countInside = DB::transaction(function (): mixed {
+        Notification::route('mail', 'person@example.com')->notify(new MailLogTestNotification);
+
+        return OutboundMessageSource::query()->where('source_class', MailLogTestNotification::class)->value('send_count');
+    });
+
+    expect($countInside)->toBe(0)
+        ->and(OutboundMessageSource::query()->where('source_class', MailLogTestNotification::class)->sole()->send_count)->toBe(1);
 });
 
 it('fills in the channel of a discovered notification on its first send instead of raising it as new', function (): void {

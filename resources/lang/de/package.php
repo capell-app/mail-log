@@ -18,9 +18,9 @@ return [
     ],
 
     'resource' => [
-        'navigation' => 'Mail-Protokoll',
+        'navigation' => 'Gesendete E-Mails',
         'singular' => 'Protokollierte E-Mail',
-        'plural' => 'Mail-Protokoll',
+        'plural' => 'Gesendete E-Mails',
         'subheading' => 'Jede E-Mail, die diese Website gesendet hat, und was mit ihr geschah. Adressen werden nur als Code gespeichert, suchen Sie einen Empfänger daher mit der vollständigen Adresse.',
     ],
 

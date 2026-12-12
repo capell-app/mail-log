@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Capell\MailLog\Filament\Resources\OutboundMessageSources;
 
 use BackedEnum;
-use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Core\Facades\CapellCore;
 use Capell\MailLog\Actions\MarkOutboundMessageSourceReviewedAction;
 use Capell\MailLog\Actions\SetOutboundMessageSourceEngagementAction;
 use Capell\MailLog\Actions\SetOutboundMessageSourceHealthThresholdsAction;
 use Capell\MailLog\Enums\OutboundMessageHealthMetric;
+use Capell\MailLog\Filament\Clusters\MailLogCluster;
 use Capell\MailLog\Filament\Resources\OutboundMessageSources\Pages\ListOutboundMessageSources;
 use Capell\MailLog\Models\OutboundMessageSource;
 use Capell\MailLog\Providers\MailLogServiceProvider;
@@ -32,7 +32,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Gate;
 use Override;
-use UnitEnum;
 
 /**
  * Every kind of message the site can send, on every channel, including ones never sent yet.
@@ -40,7 +39,9 @@ use UnitEnum;
  */
 final class OutboundMessageSourceResource extends Resource
 {
-    protected static ?string $slug = 'mail-log/catalogue';
+    protected static ?string $cluster = MailLogCluster::class;
+
+    protected static ?string $slug = 'catalogue';
 
     protected static ?string $model = OutboundMessageSource::class;
 
@@ -259,15 +260,16 @@ final class OutboundMessageSourceResource extends Resource
     }
 
     #[Override]
-    public static function getNavigationGroup(): UnitEnum
-    {
-        return NavigationGroupEnum::Developer;
-    }
-
-    #[Override]
     public static function getModelLabel(): string
     {
         return (string) __('capell-mail-log::package.catalogue.singular');
+    }
+
+    /** Filament title-cases this for the page heading and breadcrumb; the labels are already written the way they should read. */
+    #[Override]
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return self::getPluralModelLabel();
     }
 
     #[Override]

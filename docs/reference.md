@@ -56,6 +56,7 @@ Mail Log is an **Available** Capell package in the **Capell Operations** product
 
 ### Filament classes
 
+- `MailLogCluster`
 - `SpamComplaintsPage`
 - `MailLogEntryResource`
 - `ListMailLogEntries`

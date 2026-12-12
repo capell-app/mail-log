@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Capell\MailLog\Filament\Resources\OutboundHeldMessages;
 
 use BackedEnum;
-use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Core\Facades\CapellCore;
 use Capell\MailLog\Actions\DiscardHeldOutboundMessagesAction;
 use Capell\MailLog\Actions\ReleaseHeldOutboundMessagesAction;
 use Capell\MailLog\Enums\HeldOutboundMessageStatus;
+use Capell\MailLog\Filament\Clusters\MailLogCluster;
 use Capell\MailLog\Filament\Resources\OutboundHeldMessages\Pages\ListOutboundHeldMessages;
 use Capell\MailLog\Models\OutboundHeldMessage;
 use Capell\MailLog\Providers\MailLogServiceProvider;
@@ -26,7 +26,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Override;
-use UnitEnum;
 
 /**
  * Messages the circuit breaker kept back. Shows the source, channel, reason and outcome only; the
@@ -34,7 +33,9 @@ use UnitEnum;
  */
 final class OutboundHeldMessageResource extends Resource
 {
-    protected static ?string $slug = 'mail-log/held';
+    protected static ?string $cluster = MailLogCluster::class;
+
+    protected static ?string $slug = 'held';
 
     protected static ?string $model = OutboundHeldMessage::class;
 
@@ -172,15 +173,16 @@ final class OutboundHeldMessageResource extends Resource
     }
 
     #[Override]
-    public static function getNavigationGroup(): UnitEnum
-    {
-        return NavigationGroupEnum::Developer;
-    }
-
-    #[Override]
     public static function getModelLabel(): string
     {
         return (string) __('capell-mail-log::package.breaker.singular');
+    }
+
+    /** Filament title-cases this for the page heading and breadcrumb; the labels are already written the way they should read. */
+    #[Override]
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return self::getPluralModelLabel();
     }
 
     #[Override]

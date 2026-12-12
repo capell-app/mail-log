@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\MailLog\Actions\SetOutboundMessageSourceEngagementAction;
 use Capell\MailLog\Contracts\RecipientSuppressionList;
 use Capell\MailLog\Enums\MailLogRecipientKind;
 use Capell\MailLog\Enums\MailLogStatus;
 use Capell\MailLog\Enums\MailSuppressionReason;
+use Capell\MailLog\Filament\Clusters\MailLogCluster;
 use Capell\MailLog\Filament\Pages\SpamComplaintsPage;
 use Capell\MailLog\Listeners\ApplyEngagementTrackingListener;
 use Capell\MailLog\Models\MailLogEntry;
@@ -195,7 +195,7 @@ it('lists complaints by message and by day with the recipient only as a shortene
     $clean = MailLogEntry::query()->create(['uuid' => (string) Str::uuid(), 'status' => MailLogStatus::Delivered, 'mailer' => 'resend']);
     $hash = (string) MailLogRecipient::hashAddress('complainer@example.com');
 
-    expect(SpamComplaintsPage::getNavigationGroup())->toBe(NavigationGroupEnum::Developer);
+    expect(SpamComplaintsPage::getCluster())->toBe(MailLogCluster::class);
 
     Livewire::test(SpamComplaintsPage::class)
         ->assertCanSeeTableRecords([$complained])

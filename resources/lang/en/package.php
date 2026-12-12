@@ -18,9 +18,9 @@ return [
     ],
 
     'resource' => [
-        'navigation' => 'Mail log',
+        'navigation' => 'Sent mail',
         'singular' => 'Logged email',
-        'plural' => 'Mail log',
+        'plural' => 'Sent mail',
         'subheading' => 'Every email this site has sent, with what happened to it. Addresses are stored only as a code, so search for a recipient by their full address.',
     ],
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Capell\MailLog\Filament\Pages;
 
 use BackedEnum;
-use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Core\Facades\CapellCore;
+use Capell\MailLog\Filament\Clusters\MailLogCluster;
 use Capell\MailLog\Models\MailLogEntry;
 use Capell\MailLog\Providers\MailLogServiceProvider;
 use Filament\Actions\Concerns\InteractsWithActions;
@@ -36,7 +36,9 @@ final class SpamComplaintsPage extends Page implements HasActions, HasTable
     use InteractsWithActions;
     use InteractsWithTable;
 
-    protected static ?string $slug = 'mail-log/spam-complaints';
+    protected static ?string $cluster = MailLogCluster::class;
+
+    protected static ?string $slug = 'spam-complaints';
 
     protected static BackedEnum|string|null $navigationIcon = Heroicon::OutlinedExclamationTriangle;
 
@@ -52,12 +54,6 @@ final class SpamComplaintsPage extends Page implements HasActions, HasTable
     public static function getNavigationLabel(): string
     {
         return (string) __('capell-mail-log::package.complaints.navigation');
-    }
-
-    #[Override]
-    public static function getNavigationGroup(): NavigationGroupEnum
-    {
-        return NavigationGroupEnum::Developer;
     }
 
     #[Override]

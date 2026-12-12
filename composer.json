@@ -11,7 +11,7 @@
         "cms"
     ],
     "homepage": "https://github.com/capell-app/mail-log",
-    "license": "proprietary",
+    "license": "MIT",
     "require": {
         "php": "^8.4",
         "capell-app/admin": "^1.0.78",

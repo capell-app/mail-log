@@ -9,9 +9,11 @@ use Capell\MailLog\Actions\CaptureOutboundMessageAction;
 use Capell\MailLog\Actions\ResolveOutboundMessageSourceAction;
 use Capell\MailLog\Support\Breaker\HeldNotificationPayload;
 use Capell\MailLog\Support\Breaker\NotificationMailTokens;
+use Illuminate\Database\QueryException;
 use Illuminate\Notifications\Events\NotificationFailed;
 use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -22,6 +24,11 @@ use Throwable;
  *
  * `NotificationSending` is fired with `until()`: false cancels the send, and any other non-null
  * value would stop later listeners, so an allowed send returns null.
+ *
+ * The send count is written after the caller's transaction commits. A notification sent inside a
+ * transaction would otherwise hold the source row's lock until the caller commits, serialising every
+ * worker sending that notification, and a lock or snapshot conflict on the row would end the
+ * caller's transaction under it after the message had already gone.
  */
 final class CaptureOutboundNotificationListener
 {
@@ -57,15 +64,31 @@ final class CaptureOutboundNotificationListener
                 $this->tokens->clear($event->notification::class);
             }
 
-            if ($event instanceof NotificationSent) {
-                $this->catalogue->markSent($source);
-            } else {
-                $this->catalogue->observe($source);
-            }
+            $sent = $event instanceof NotificationSent;
+            DB::afterCommit(function () use ($sent, $source): void {
+                try {
+                    if ($sent) {
+                        $this->catalogue->markSent($source);
+                    } else {
+                        $this->catalogue->observe($source);
+                    }
+                } catch (Throwable $throwable) {
+                    self::warn($throwable);
+                }
+            });
         } catch (Throwable $throwable) {
-            Log::warning('Mail log could not catalogue a notification.', ['exception' => $throwable::class]);
+            self::warn($throwable);
         }
 
         return null;
+    }
+
+    /** The driver error code says which failure it was (a deadlock, a snapshot conflict, a missing table) without any data. */
+    private static function warn(Throwable $throwable): void
+    {
+        Log::warning('Mail log could not catalogue a notification.', [
+            'exception' => $throwable::class,
+            'code' => $throwable instanceof QueryException ? ($throwable->errorInfo[1] ?? $throwable->getCode()) : $throwable->getCode(),
+        ]);
     }
 }

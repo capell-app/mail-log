@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Capell\MailLog\Filament\Resources\MailLogEntries;
 
 use BackedEnum;
-use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Core\Facades\CapellCore;
+use Capell\MailLog\Filament\Clusters\MailLogCluster;
 use Capell\MailLog\Filament\Resources\MailLogEntries\Pages\ListMailLogEntries;
 use Capell\MailLog\Filament\Resources\MailLogEntries\Pages\ViewMailLogEntry;
 use Capell\MailLog\Filament\Resources\MailLogEntries\Schemas\MailLogEntryInfolist;
@@ -19,7 +19,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Override;
-use UnitEnum;
 
 /**
  * A read-only list of outgoing mail. Rows are written only by the mailer listeners, the provider
@@ -27,7 +26,9 @@ use UnitEnum;
  */
 final class MailLogEntryResource extends Resource
 {
-    protected static ?string $slug = 'mail-log/messages';
+    protected static ?string $cluster = MailLogCluster::class;
+
+    protected static ?string $slug = 'messages';
 
     protected static ?string $model = MailLogEntry::class;
 
@@ -90,15 +91,16 @@ final class MailLogEntryResource extends Resource
     }
 
     #[Override]
-    public static function getNavigationGroup(): UnitEnum
-    {
-        return NavigationGroupEnum::Developer;
-    }
-
-    #[Override]
     public static function getModelLabel(): string
     {
         return (string) __('capell-mail-log::package.resource.singular');
+    }
+
+    /** Filament title-cases this for the page heading and breadcrumb; the labels are already written the way they should read. */
+    #[Override]
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return self::getPluralModelLabel();
     }
 
     #[Override]
