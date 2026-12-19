@@ -38,6 +38,8 @@ final class SpamComplaintsPage extends Page implements HasActions, HasTable
 
     protected static ?string $cluster = MailLogCluster::class;
 
+    protected static bool $shouldRegisterNavigation = true;
+
     protected static ?string $slug = 'spam-complaints';
 
     protected static BackedEnum|string|null $navigationIcon = Heroicon::OutlinedExclamationTriangle;

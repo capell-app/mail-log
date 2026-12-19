@@ -21,7 +21,7 @@ return [
         'navigation' => 'Sent mail',
         'singular' => 'Logged email',
         'plural' => 'Sent mail',
-        'subheading' => 'Every email this site has sent, with what happened to it. Addresses are stored only as a code, so search for a recipient by their full address.',
+        'subheading' => 'Every email this site has sent and what happened to it. Addresses are stored as a code, so search for a recipient by full address.',
     ],
 
     'sections' => [
@@ -70,11 +70,11 @@ return [
 
     'empty' => [
         'heading' => 'No emails logged yet',
-        'description' => 'Emails appear here as soon as the site sends them. Check that mail logging is switched on in the Mail Log settings.',
+        'description' => 'Emails appear here once the site sends them. Check mail logging is on in Mail Log settings.',
     ],
 
     'errors' => [
-        'unconfirmed' => 'The mailer never confirmed that the mail service accepted this email. Check the application log for a mail error at that time.',
+        'unconfirmed' => 'The mailer never confirmed the mail service accepted this email. Check the application log for a mail error at that time.',
         'spam_complaint' => 'The recipient marked this email as spam',
         'inactive' => 'the mail service will not send to this address again until it is reactivated',
         'suppressed_recipient' => 'Every recipient is on the suppression list after a spam complaint or a permanent bounce, so the email was not sent.',
@@ -84,7 +84,7 @@ return [
         'navigation' => 'Message catalogue',
         'singular' => 'Message source',
         'plural' => 'Message catalogue',
-        'subheading' => 'Every kind of message this site can send, by email or any other channel, including ones it has not sent yet. A source marked New appeared recently: check it is expected, then mark it reviewed.',
+        'subheading' => 'Every kind of message this site can send, by email or any other channel, including ones not sent yet. Check that any source marked New is expected, then mark it reviewed.',
         'new' => 'New',
         'reviewed' => 'Reviewed',
         'unattributed' => 'Raw mail with no class',
@@ -123,7 +123,7 @@ return [
         ],
         'empty' => [
             'heading' => 'No message sources yet',
-            'description' => 'Sources appear when the site sends a message or when the discovery command lists installed code. Run capell:mail-log-discover to list them now.',
+            'description' => 'Sources appear when the site sends a message or the discovery command lists installed code. Run capell:mail-log-discover to list them now.',
         ],
         'notification' => [
             'title' => 'The site sent a new kind of message',
@@ -152,7 +152,7 @@ return [
         ],
         'empty' => [
             'heading' => 'No spam complaints',
-            'description' => 'Nobody has marked an email from this site as spam in this period, or the mail service has not reported one. Complaints arrive through the mail service webhook.',
+            'description' => 'Nobody has marked an email from this site as spam in this period, or the mail service has not reported one. Complaints arrive by mail service webhook.',
         ],
     ],
 
@@ -160,7 +160,7 @@ return [
         'navigation' => 'Held messages',
         'singular' => 'Held message',
         'plural' => 'Held messages',
-        'subheading' => 'Messages the circuit breaker kept back because a source sent far more than usual. Nothing here has been sent. Release what you trust, discard the rest, then resume the source.',
+        'subheading' => 'Messages the circuit breaker held because a source sent far more than usual. None have been sent. Release what you trust, discard the rest, then resume the source.',
         'subheading_paused' => 'All outbound messages are paused, except sign-in and security mail. New messages are held here until you resume.',
         'undecided' => 'Waiting for a decision',
         'baselines_updated' => 'Updated the usual hourly rate of :count message sources.',
@@ -219,8 +219,8 @@ return [
         'installed' => [
             'label' => 'Mail Log: package installed',
             'ready' => 'Mail Log is installed, so its recording, webhooks and admin pages are active.',
-            'not_ready' => 'Mail Log is present but not installed, so no email is recorded and its provider webhook addresses do not exist. A provider calling them is refused, usually with a 405 error.',
-            'remediation' => 'Run php artisan capell:extension-install :package, then rebuild the configuration cache with php artisan config:cache if the site caches its configuration.',
+            'not_ready' => 'Mail Log is present but not installed, so no email is recorded and provider webhooks are refused, usually with a 405 error.',
+            'remediation' => 'Run php artisan capell:extension-install :package, then php artisan config:cache if the site caches its configuration.',
         ],
         'storage' => [
             'label' => 'Mail Log: database tables present',
@@ -239,15 +239,15 @@ return [
             'ready' => 'The Postmark webhook credentials are set, so deliveries, bounces and spam reports are recorded.',
             'not_used' => 'The site does not send through Postmark, so no delivery webhook is needed.',
             'not_ready' => 'The site sends through Postmark but the webhook credentials are not set, so deliveries and bounces are not recorded.',
-            'remediation' => 'Set MAIL_LOG_POSTMARK_WEBHOOK_USERNAME and MAIL_LOG_POSTMARK_WEBHOOK_PASSWORD, then add a Postmark webhook for Delivery, Bounce and Spam Complaint that uses the same Basic-auth credentials. If the site caches its configuration, run php artisan config:cache afterwards so the new values are read.',
+            'remediation' => 'Set MAIL_LOG_POSTMARK_WEBHOOK_USERNAME and MAIL_LOG_POSTMARK_WEBHOOK_PASSWORD, then add a Postmark webhook for Delivery, Bounce and Spam Complaint using the same Basic-auth credentials. If the site caches its configuration, run php artisan config:cache afterwards.',
         ],
         'fallback' => [
             'label' => 'Mail Log: fallback mailer',
             'ready' => 'The fallback mailer is set up and has not been needed in the last day.',
             'not_used' => 'No mailer uses the capell-fallback driver, so a failed send is not retried.',
-            'not_ready' => 'A mailer that uses the capell-fallback driver is missing its primary or fallback mailer, or names the same mailer twice, so a failed send cannot be retried.',
+            'not_ready' => 'A mailer using the capell-fallback driver lacks a primary or fallback mailer, or names the same one twice, so a failed send cannot be retried.',
             'in_use' => 'The primary mailer failed in the last day and emails were delivered by the fallback mailer. Check the Mail log for the reason.',
-            'remediation' => 'In config/mail.php, give the capell-fallback mailer a "primary" and a different "fallback" mailer that are both defined under mailers, then check why the primary mailer is failing.',
+            'remediation' => 'Set the capell-fallback mailer in config/mail.php to a "primary" and a different "fallback" mailer that are both defined under mailers, then check why the primary mailer is failing.',
         ],
         'purge' => [
             'label' => 'Mail Log: daily clean-up',
@@ -295,7 +295,7 @@ return [
             'edit_limits' => 'Alert limits',
         ],
         'limits' => [
-            'description' => 'You are told once when a limit is crossed and once when the source recovers. A source is only judged once it has sent enough messages for a rate to mean something.',
+            'description' => 'You are told once when a limit is crossed and once on recovery. A source is judged only after it has sent enough messages for a rate to mean something.',
             'hours' => 'hours',
             'help' => [
                 'bounce_rate' => 'The share of sent messages that bounced. Providers suggest staying under 5%.',
