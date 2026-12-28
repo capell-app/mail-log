@@ -5,14 +5,10 @@ declare(strict_types=1);
 namespace Capell\MailLog\Actions;
 
 use Capell\MailLog\Filament\Resources\OutboundMessageSources\OutboundMessageSourceResource;
-use Capell\MailLog\Models\MailLogEntry;
 use Capell\MailLog\Models\OutboundMessageSource;
+use Capell\MailLog\Support\MailLogAdministrators;
 use Filament\Actions\Action as FilamentNotificationAction;
 use Filament\Notifications\Notification as FilamentNotification;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
@@ -43,7 +39,7 @@ final class NotifyAdminsOfNewOutboundMessageAction
         self::$notifying = true;
 
         try {
-            $recipients = $this->recipients();
+            $recipients = MailLogAdministrators::all();
 
             if ($recipients === []) {
                 return 0;
@@ -74,31 +70,5 @@ final class NotifyAdminsOfNewOutboundMessageAction
         } finally {
             self::$notifying = false;
         }
-    }
-
-    /**
-     * Users the mail log policy lets read the log: global administrators holding the permission
-     * directly, through a role, or through a super-admin role that the permission gate grants
-     * everything. Only users with some role or permission are considered.
-     *
-     * @return list<Model>
-     */
-    private function recipients(): array
-    {
-        $model = Config::string('auth.providers.users.model', '');
-
-        if ($model === '' || ! is_subclass_of($model, Model::class) || ! method_exists($model, 'roles') || ! method_exists($model, 'permissions')) {
-            return [];
-        }
-
-        $candidates = $model::query()
-            ->where(static fn (Builder $query): Builder => $query->whereHas('roles')->orWhereHas('permissions'))
-            ->get()
-            ->all();
-
-        return array_values(array_filter(
-            $candidates,
-            static fn (Model $user): bool => Gate::forUser($user)->allows('viewAny', MailLogEntry::class),
-        ));
     }
 }

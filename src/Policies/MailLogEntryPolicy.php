@@ -6,6 +6,7 @@ namespace Capell\MailLog\Policies;
 
 use Capell\Admin\Policies\Concerns\ResolvesShieldPermission;
 use Capell\Admin\Support\SiteScope;
+use Capell\Core\Contracts\Permissions\UserAccess;
 use Capell\MailLog\Models\MailLogEntry;
 use Illuminate\Foundation\Auth\User;
 use Throwable;
@@ -58,7 +59,7 @@ final class MailLogEntryPolicy
     {
         foreach ($abilities as $ability) {
             try {
-                if ($user->checkPermissionTo(self::permission($ability, self::SUBJECT))) {
+                if (resolve(UserAccess::class)->hasPermission($user, self::permission($ability, self::SUBJECT))) {
                     return true;
                 }
             } catch (Throwable) {

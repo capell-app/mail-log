@@ -8,6 +8,8 @@ use Capell\Core\Actions\Messaging\DiscoverOutboundMessageSourcesAction;
 use Capell\Core\Data\Messaging\OutboundMessageOriginData;
 use Capell\Core\Data\Messaging\OutboundMessageSourceData;
 use Capell\Core\Enums\Messaging\OutboundMessageKind;
+use Capell\Core\Events\InstalledRuntimeRefreshed;
+use Capell\Core\Facades\CapellCore;
 use Capell\MailLog\Actions\CaptureOutboundMessageAction;
 use Capell\MailLog\Catalogue\FrameworkMessageSources;
 use Capell\MailLog\Filament\Resources\OutboundMessageSources\Pages\ListOutboundMessageSources;
@@ -68,6 +70,18 @@ it('lists a package notification found in installed code before it is ever sent,
         ->and($source->send_count)->toBe(0)
         ->and($source->last_sent_at)->toBeNull()
         ->and($source->isNew())->toBeFalse();
+});
+
+it('reads installed code for messages when a package is turned on, and not each time the site starts', function (): void {
+    // Catches: every request and command reading all installed code, which took 40 MB with every package on.
+    fakeDiscoveredSources(testNotificationSource());
+    $package = CapellCore::getPackage('capell-app/mail-log');
+
+    event(new InstalledRuntimeRefreshed($package, applicationStarting: true));
+    expect(OutboundMessageSource::query()->count())->toBe(0);
+
+    event(new InstalledRuntimeRefreshed($package));
+    expect(OutboundMessageSource::query()->count())->toBe(1);
 });
 
 it('marks a source discovered after the first baseline as new and tells administrators once', function (): void {

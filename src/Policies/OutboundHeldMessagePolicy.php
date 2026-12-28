@@ -6,6 +6,7 @@ namespace Capell\MailLog\Policies;
 
 use Capell\Admin\Policies\Concerns\ResolvesShieldPermission;
 use Capell\Admin\Support\SiteScope;
+use Capell\Core\Contracts\Permissions\UserAccess;
 use Capell\MailLog\Models\MailLogEntry;
 use Capell\MailLog\Models\OutboundHeldMessage;
 use Illuminate\Foundation\Auth\User;
@@ -41,7 +42,7 @@ final class OutboundHeldMessagePolicy
         }
 
         try {
-            return $user->checkPermissionTo(self::permission('manage', self::SUBJECT));
+            return resolve(UserAccess::class)->hasPermission($user, self::permission('manage', self::SUBJECT));
         } catch (Throwable) {
             return false;
         }

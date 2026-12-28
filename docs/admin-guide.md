@@ -33,7 +33,7 @@ Open **Developer > Message catalogue** to see every kind of message the site can
 
 When a message the site has never sent before goes out, or a newly installed or upgraded package adds one, it is marked **New** and administrators who can read the mail log get one admin-panel notification. The message is still sent as normal. Check that it is expected, then choose **Mark reviewed**; this needs the _Mark message catalogue sources reviewed_ permission as well as access to the mail log. Messages the framework itself sends, such as the admin panel's own notifications, are listed as already reviewed and never raise an alert. A burst of **Raw mail with no class** that you did not expect is worth investigating: it is what code sending mail outside the site's own emails looks like.
 
-The catalogue refreshes when a package is installed or enabled and once a day. To refresh it straight after an upgrade, run `php artisan capell:mail-log-discover`; running it again changes nothing.
+The catalogue refreshes when a package is installed or enabled and once a day. To refresh it straight after an upgrade, run `php artisan capell:mail-log-discover`; running it again changes nothing. When a package is removed, its messages that were never sent leave the list at the next refresh. Messages that were sent stay, because the mail log refers to them.
 
 Each logged email also records the package that owns it and what sent it: a queued job, a console command or a named page route.
 

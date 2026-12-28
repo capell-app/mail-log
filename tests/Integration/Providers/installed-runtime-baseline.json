@@ -5,10 +5,10 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "46e9416109a3e984155d276439dedcdcd060164a",
+                "commit": "f183bef8999e24cb7b1dc57a4b37d9c23655c740",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "94935c8aea3f2b58f40cea1cb945145826800891d34bc41a28837e2c1c026f77",
-                    "Providers/MailLogServiceProvider.php": "87fdbd9a667afb380e0e7dcd22aa54765b5c4171ac244924f5356b4c04529256",
+                    "Providers/MailLogServiceProvider.php": "de9d46d7a13534f9802f174b8b92127429fdef12168020a1597f6bcd5db69c62",
                     "Providers/MigrationMetadataServiceProvider.php": "ada038cd6539d5ab9500959f30f1d5826c28614206726e6bc9af30c0f7bf4aa4"
                 },
                 "configure": null
@@ -299,14 +299,14 @@
                     "Capell\\Core\\Events\\InstalledRuntimeRefreshed": [
                         [
                             "<package>/src/Providers/MailLogServiceProvider.php",
-                            "static Capell\\MailLog\\Providers\\MailLogServiceProvider():void source=45e1fb8ae429f097bf21b69df47c9418",
+                            "static Capell\\MailLog\\Providers\\MailLogServiceProvider(object $event):void source=1d95bdf969e2a01ecf360540d2f01170",
                             []
                         ]
                     ],
                     "Capell\\Core\\Events\\PackageInstalled": [
                         [
                             "<package>/src/Providers/MailLogServiceProvider.php",
-                            "static Capell\\MailLog\\Providers\\MailLogServiceProvider():void source=45e1fb8ae429f097bf21b69df47c9418",
+                            "static Capell\\MailLog\\Providers\\MailLogServiceProvider(object $event):void source=1d95bdf969e2a01ecf360540d2f01170",
                             []
                         ]
                     ],
@@ -377,7 +377,7 @@
                             "before": null,
                             "entry": [
                                 "<package>/src/Providers/MailLogServiceProvider.php",
-                                "static Capell\\MailLog\\Providers\\MailLogServiceProvider():void source=45e1fb8ae429f097bf21b69df47c9418",
+                                "static Capell\\MailLog\\Providers\\MailLogServiceProvider(object $event):void source=1d95bdf969e2a01ecf360540d2f01170",
                                 []
                             ]
                         }
@@ -408,7 +408,11 @@
                                 "static Capell\\Core\\Providers\\CapellServiceProvider(Illuminate\\Console\\Events\\CommandStarting $event):void",
                                 []
                             ],
-                            "before": null,
+                            "before": [
+                                "<package:core>/src/Providers/CapellServiceProvider.php",
+                                "static Capell\\Core\\Providers\\CapellServiceProvider(Illuminate\\Console\\Events\\CommandStarting $event):void",
+                                []
+                            ],
                             "entry": [
                                 "<package>/src/Providers/MailLogServiceProvider.php",
                                 "static Capell\\MailLog\\Providers\\MailLogServiceProvider(object $payload):void source=48d97e09060ed2fd5c3167c6ed5ae01b",
@@ -445,6 +449,16 @@
                             "entry": "Capell\\MailLog\\Listeners\\RecordSendingMailListener"
                         }
                     ],
+                    "Illuminate\\Notifications\\Events\\NotificationSending": [
+                        {
+                            "after": null,
+                            "before": [
+                                "Capell\\Admin\\Listeners\\KeepAccountLinksOnKnownAddresses",
+                                "handle"
+                            ],
+                            "entry": "Capell\\MailLog\\Listeners\\CaptureOutboundNotificationListener"
+                        }
+                    ],
                     "Illuminate\\Queue\\Events\\JobProcessed": [
                         {
                             "after": [
@@ -476,7 +490,11 @@
                                 "Spatie\\LaravelRay\\Watchers\\JobWatcher(object $event): bound=Spatie\\LaravelRay\\Watchers\\JobWatcher",
                                 []
                             ],
-                            "before": null,
+                            "before": [
+                                "<package:admin>/src/Support/Users/AccountQuestionMemo.php",
+                                "static Capell\\Admin\\Support\\Users\\AccountQuestionMemo::forget():void",
+                                []
+                            ],
                             "entry": [
                                 "<package>/src/Providers/MailLogServiceProvider.php",
                                 "static Capell\\MailLog\\Providers\\MailLogServiceProvider(object $payload):void source=48d97e09060ed2fd5c3167c6ed5ae01b",
@@ -489,7 +507,11 @@
                                 "Spatie\\LaravelRay\\Watchers\\JobWatcher(object $event): bound=Spatie\\LaravelRay\\Watchers\\JobWatcher",
                                 []
                             ],
-                            "before": null,
+                            "before": [
+                                "<package:admin>/src/Support/Users/AccountQuestionMemo.php",
+                                "static Capell\\Admin\\Support\\Users\\AccountQuestionMemo::forget():void",
+                                []
+                            ],
                             "entry": "Capell\\MailLog\\Listeners\\CloseUnconfirmedMailListener"
                         }
                     ]

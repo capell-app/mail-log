@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\MailLog\Policies;
 
 use Capell\Admin\Policies\Concerns\ResolvesShieldPermission;
+use Capell\Core\Contracts\Permissions\UserAccess;
 use Capell\MailLog\Models\MailLogEntry;
 use Capell\MailLog\Models\OutboundMessageSource;
 use Capell\MailLog\Support\SecurityMessageSources;
@@ -44,7 +45,7 @@ final class OutboundMessageSourcePolicy
         }
 
         try {
-            return $user->checkPermissionTo(self::permission('review', self::SUBJECT));
+            return resolve(UserAccess::class)->hasPermission($user, self::permission('review', self::SUBJECT));
         } catch (Throwable) {
             return false;
         }
@@ -61,7 +62,7 @@ final class OutboundMessageSourcePolicy
         }
 
         try {
-            return $user->checkPermissionTo(self::permission('review', self::SUBJECT));
+            return resolve(UserAccess::class)->hasPermission($user, self::permission('review', self::SUBJECT));
         } catch (Throwable) {
             return false;
         }
@@ -78,7 +79,7 @@ final class OutboundMessageSourcePolicy
         }
 
         try {
-            return $user->checkPermissionTo(self::permission('review', self::SUBJECT));
+            return resolve(UserAccess::class)->hasPermission($user, self::permission('review', self::SUBJECT));
         } catch (Throwable) {
             return false;
         }

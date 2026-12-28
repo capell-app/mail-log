@@ -237,8 +237,13 @@ final class MailLogServiceProvider extends AbstractPackageServiceProvider
         Event::listen(NotificationSent::class, CaptureOutboundNotificationListener::class);
         Event::listen(NotificationFailed::class, CaptureOutboundNotificationListener::class);
 
-        // Installing or enabling any package can add messages; list them straight away.
-        Event::listen([PackageInstalled::class, InstalledRuntimeRefreshed::class], static function (): void {
+        // Installing or enabling any package can add messages; list them straight away. A package that was on already
+        // starts with every request and command, and reading all installed code each time would cost 40 MB for nothing.
+        Event::listen([PackageInstalled::class, InstalledRuntimeRefreshed::class], static function (object $event): void {
+            if ($event instanceof InstalledRuntimeRefreshed && $event->applicationStarting) {
+                return;
+            }
+
             try {
                 SyncOutboundMessageCatalogueAction::run();
             } catch (Throwable $throwable) {
