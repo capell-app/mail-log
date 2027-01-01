@@ -5,10 +5,10 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "f183bef8999e24cb7b1dc57a4b37d9c23655c740",
+                "commit": "4ecafdbea42b51f42c4c518840365532681c4764",
                 "providers": {
                     "Providers/AdminServiceProvider.php": "94935c8aea3f2b58f40cea1cb945145826800891d34bc41a28837e2c1c026f77",
-                    "Providers/MailLogServiceProvider.php": "de9d46d7a13534f9802f174b8b92127429fdef12168020a1597f6bcd5db69c62",
+                    "Providers/MailLogServiceProvider.php": "1922cbbb770a6647cf86cdf85d1e283274f9d4a4540d60e3afd961ba5d09a9f4",
                     "Providers/MigrationMetadataServiceProvider.php": "ada038cd6539d5ab9500959f30f1d5826c28614206726e6bc9af30c0f7bf4aa4"
                 },
                 "configure": null
@@ -449,6 +449,16 @@
                             "entry": "Capell\\MailLog\\Listeners\\RecordSendingMailListener"
                         }
                     ],
+                    "Illuminate\\Notifications\\Events\\NotificationFailed": [
+                        {
+                            "after": [
+                                "Capell\\Admin\\Listeners\\RecordNotificationChannelResult",
+                                "handle"
+                            ],
+                            "before": null,
+                            "entry": "Capell\\MailLog\\Listeners\\CaptureOutboundNotificationListener"
+                        }
+                    ],
                     "Illuminate\\Notifications\\Events\\NotificationSending": [
                         {
                             "after": null,
@@ -456,6 +466,16 @@
                                 "Capell\\Admin\\Listeners\\KeepAccountLinksOnKnownAddresses",
                                 "handle"
                             ],
+                            "entry": "Capell\\MailLog\\Listeners\\CaptureOutboundNotificationListener"
+                        }
+                    ],
+                    "Illuminate\\Notifications\\Events\\NotificationSent": [
+                        {
+                            "after": [
+                                "Capell\\Admin\\Listeners\\RecordNotificationChannelResult",
+                                "handle"
+                            ],
+                            "before": null,
                             "entry": "Capell\\MailLog\\Listeners\\CaptureOutboundNotificationListener"
                         }
                     ],
@@ -809,14 +829,21 @@
                                 "Capell\\Admin\\Data\\Notifications\\AdminNotificationGroupData",
                                 {
                                     "canReceive": null,
+                                    "channels": null,
+                                    "defaultChannels": [],
                                     "defaultRecipients": [
                                         "<package>/src/Providers/MailLogServiceProvider.php",
                                         "static Capell\\MailLog\\Providers\\MailLogServiceProvider():Illuminate\\Database\\Eloquent\\Collection source=9409c0464cdea8e276e1dca7bf5c6f63",
                                         []
                                     ],
                                     "description": "Get a notice when a message source bounces, draws spam complaints, fails or stops sending, and another when it recovers.",
+                                    "frequency": null,
                                     "key": "mail_log_health_alerts",
-                                    "label": "Mail health alerts"
+                                    "label": "Mail health alerts",
+                                    "mustBeSent": false,
+                                    "namesThePerson": false,
+                                    "onlyByChoice": false,
+                                    "permission": null
                                 }
                             ]
                         }

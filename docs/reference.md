@@ -36,6 +36,8 @@ Mail Log is an **Available** Capell package in the **Capell Operations** product
 - `packages/mail-log/database/migrations/2026_11_24_000001_add_fallback_columns_to_mail_log_entries.php`
 - `packages/mail-log/database/migrations/2026_11_24_000100_add_source_health_monitoring.php`
 - `packages/mail-log/database/migrations/2026_11_25_000001_add_recipient_hashes_to_held_messages.php`
+- `packages/mail-log/database/migrations/2026_12_30_000010_index_the_columns_mail_log_looks_up.php`
+- `packages/mail-log/database/migrations/2026_12_31_000010_keep_who_lifted_a_block.php`
 
 ### Settings migrations
 
@@ -213,7 +215,7 @@ Mail Log is an **Available** Capell package in the **Capell Operations** product
 
 - Required tables: `mail_log_entries`, `mail_log_recipients`, `outbound_message_sources`, `outbound_held_messages`, `outbound_message_breakers`, `mail_log_suppressions`.
 - Models: `MailLogEntry`, `MailLogRecipient`, `MailSuppression`, `OutboundHeldMessage`, `OutboundMessageBreaker`, `OutboundMessageSource`.
-- Migration files: `2026_11_22_000001_create_mail_log_tables.php`, `2026_11_23_000001_create_outbound_message_sources_table.php`, `2026_11_23_000002_create_outbound_message_breaker_tables.php`, `2026_11_23_000100_add_provider_events_and_suppressions.php`, `2026_11_24_000001_add_fallback_columns_to_mail_log_entries.php`, `2026_11_24_000100_add_source_health_monitoring.php`, `2026_11_25_000001_add_recipient_hashes_to_held_messages.php`.
+- Migration files: `2026_11_22_000001_create_mail_log_tables.php`, `2026_11_23_000001_create_outbound_message_sources_table.php`, `2026_11_23_000002_create_outbound_message_breaker_tables.php`, `2026_11_23_000100_add_provider_events_and_suppressions.php`, `2026_11_24_000001_add_fallback_columns_to_mail_log_entries.php`, `2026_11_24_000100_add_source_health_monitoring.php`, `2026_11_25_000001_add_recipient_hashes_to_held_messages.php`, `2026_12_30_000010_index_the_columns_mail_log_looks_up.php`, `2026_12_31_000010_keep_who_lifted_a_block.php`.
 - Migration impact: run host migrations through the package install flow before opening package surfaces.
 - Deletion/retention behaviour: migrations declare cascade-on-delete relationships; retention is scheduled through `capell:mail-log-prune` (daily; registered by the package provider).
 

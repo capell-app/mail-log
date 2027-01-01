@@ -78,14 +78,16 @@ final class OutboundMessageSourceResource extends Resource
                     ->searchable(),
                 TextColumn::make('kind')
                     ->label(__('capell-mail-log::package.catalogue.fields.kind'))
-                    ->formatStateUsing(static fn (OutboundMessageSource $record): string => (string) __('capell-mail-log::package.catalogue.kinds.' . $record->kind->value)),
+                    ->formatStateUsing(static fn (OutboundMessageSource $record): string => (string) __('capell-mail-log::package.catalogue.kinds.' . $record->kind->value))
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('channel')
                     ->label(__('capell-mail-log::package.catalogue.fields.channel'))
                     ->placeholder(__('capell-mail-log::package.catalogue.channel_unknown')),
                 TextColumn::make('owning_package')
                     ->label(__('capell-mail-log::package.catalogue.fields.package'))
                     ->placeholder(__('capell-mail-log::package.fields.unknown'))
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('send_count')
                     ->label(__('capell-mail-log::package.catalogue.fields.send_count'))
                     ->numeric()
@@ -98,14 +100,16 @@ final class OutboundMessageSourceResource extends Resource
                 TextColumn::make('first_seen_at')
                     ->label(__('capell-mail-log::package.catalogue.fields.first_seen_at'))
                     ->dateTime()
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('track_engagement')
                     ->label(__('capell-mail-log::package.catalogue.engagement.column'))
                     ->state(static fn (OutboundMessageSource $record): string => SecurityMessageSources::isSecurity($record->source_class)
                         ? (string) __('capell-mail-log::package.catalogue.engagement.never')
                         : (string) ($record->track_engagement ? __('capell-mail-log::package.catalogue.engagement.on') : __('capell-mail-log::package.catalogue.engagement.off')))
                     ->badge()
-                    ->color(static fn (OutboundMessageSource $record): string => $record->recordsEngagement() ? 'info' : 'gray'),
+                    ->color(static fn (OutboundMessageSource $record): string => $record->recordsEngagement() ? 'info' : 'gray')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('health')
                     ->label(__('capell-mail-log::package.source_health.columns.health'))
                     ->state(static fn (OutboundMessageSource $record): string => (string) __('capell-mail-log::package.source_health.state.' . ($record->health_incidents === null || $record->health_incidents === [] ? 'healthy' : 'alerting')))
@@ -117,11 +121,13 @@ final class OutboundMessageSourceResource extends Resource
                 TextColumn::make('window_sent')
                     ->label(__('capell-mail-log::package.source_health.columns.sent'))
                     ->state(static fn (OutboundMessageSource $record): int => resolve(OutboundMessageHealthWindow::class)->for($record->source_key)->sent)
-                    ->numeric(),
+                    ->numeric()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('window_failed')
                     ->label(__('capell-mail-log::package.source_health.columns.failed'))
                     ->state(static fn (OutboundMessageSource $record): int => resolve(OutboundMessageHealthWindow::class)->for($record->source_key)->failed)
-                    ->numeric(),
+                    ->numeric()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('window_bounced')
                     ->label(__('capell-mail-log::package.source_health.columns.bounced'))
                     ->state(static function (OutboundMessageSource $record): string {

@@ -4,24 +4,26 @@ This guide is for the administrator or developer who needs to find out what happ
 
 ## Tracing an email someone did not receive
 
-1. Open **Developer > Mail log**.
+1. Open **Developer > Mail log > Sent mail**.
 2. Open the filters and type the person's full address into **Recipient address**. Only an exact match is found, because addresses are stored as a code.
 3. Narrow the list with **Date sent** and, when you know it, **Sent by** (for example the password reset notification).
 4. Open the row to see its timeline.
 
 What the status tells you:
 
-| Status         | What happened                                               | What to do next                                                                                                          |
-| -------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Sending        | The mailer took the email but has not confirmed it yet.     | Wait a minute. If it stays, the send was interrupted; the daily clean-up marks it failed after an hour.                  |
-| Sent           | The mail service accepted it.                               | If Postmark reports are connected and it never turns delivered, check the Postmark activity for the provider message ID. |
-| Delivered      | The recipient's mail server accepted it.                    | Ask the person to check spam and filters.                                                                                |
-| Bounced        | The recipient's server refused it.                          | Read the reason. A hard bounce usually means the address does not exist.                                                 |
-| Marked as spam | The recipient reported it as spam.                          | Postmark stops sending to that address until it is reactivated.                                                          |
-| Suppressed     | Postmark refused to send because the address is inactive.   | Reactivate the address in Postmark if the person asks for mail again.                                                    |
-| Failed         | The send raised an error, or the mailer never confirmed it. | Read the reason, then check the mail settings and the application log for that time.                                     |
+| Status         | What happened                                                       | What to do next                                                                                                                                   |
+| -------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sending        | The mailer took the email but has not confirmed it yet.             | Wait a minute. If it stays, the send was interrupted; the daily clean-up marks it failed after an hour.                                           |
+| Sent           | The mail service accepted it.                                       | If delivery reports are connected and it never turns delivered, look up the **Provider message ID** at the mail service.                          |
+| Delivered      | The recipient's mail server accepted it.                            | Ask the person to check spam and filters.                                                                                                         |
+| Bounced        | The recipient's server refused it.                                  | Read the reason. A hard bounce usually means the address does not exist.                                                                          |
+| Marked as spam | The recipient reported it as spam.                                  | The site stops sending to that address. Open an email that went to it and use **Send to this address again** when the person asks for mail again. |
+| Suppressed     | The address is on a block list, of the site or of the mail service. | If the person asks for mail again, use **Send to this address again** here, and allow the address at the mail service too.                        |
+| Failed         | The send raised an error, or the mailer never confirmed it.         | Read the reason, then check the mail settings and the application log for that time.                                                              |
 
-## Connecting Postmark delivery reports
+## Connecting delivery reports
+
+These are the steps for Postmark. Mailgun, SES and Resend have their addresses and settings under [Provider delivery reports](#provider-delivery-reports).
 
 1. Choose a username and a long random password and set them as `MAIL_LOG_POSTMARK_WEBHOOK_USERNAME` and `MAIL_LOG_POSTMARK_WEBHOOK_PASSWORD` on the server. If the site caches its configuration, run `php artisan config:cache` afterwards: until you do, the site keeps the old values and refuses Postmark's requests.
 2. In Postmark, open the server's outbound message stream, add a webhook to `https://<your-site>/capell/webhooks/mail-log/postmark`, enter the same username and password under Basic auth, and tick Delivery, Bounce and Spam Complaint.
@@ -29,9 +31,9 @@ What the status tells you:
 
 ## Checking the message catalogue
 
-Open **Developer > Message catalogue** to see every kind of message the site can send: emails, and notifications on any channel such as SMS, Slack or the admin panel. Messages found in installed code are listed before they are ever sent, with **Times sent** at 0 and **Last sent** as Never.
+Open **Developer > Mail log > Message catalogue** to see every kind of message the site can send: emails, and notifications on any channel such as SMS, Slack or the admin panel. Messages that extensions can send are listed before they are ever sent, with **Times sent** at 0 and **Last sent** as Never.
 
-When a message the site has never sent before goes out, or a newly installed or upgraded package adds one, it is marked **New** and administrators who can read the mail log get one admin-panel notification. The message is still sent as normal. Check that it is expected, then choose **Mark reviewed**; this needs the _Mark message catalogue sources reviewed_ permission as well as access to the mail log. Messages the framework itself sends, such as the admin panel's own notifications, are listed as already reviewed and never raise an alert. A burst of **Raw mail with no class** that you did not expect is worth investigating: it is what code sending mail outside the site's own emails looks like.
+When a message the site has never sent before goes out, or a newly installed or upgraded package adds one, it is marked **New** and administrators who can read the mail log get one admin-panel notification. The message is still sent as normal. Check that it is expected, then choose **Mark reviewed**; this needs the _Mark message catalogue sources reviewed_ permission as well as access to the mail log. Messages the framework itself sends, such as the admin panel's own notifications, are listed as already reviewed and never raise an alert. A burst of **Plain email, sender not known** that you did not expect is worth investigating: it is what code sending mail outside the site's own emails looks like.
 
 The catalogue refreshes when a package is installed or enabled and once a day. To refresh it straight after an upgrade, run `php artisan capell:mail-log-discover`; running it again changes nothing. When a package is removed, its messages that were never sent leave the list at the next refresh. Messages that were sent stay, because the mail log refers to them.
 
@@ -39,11 +41,11 @@ Each logged email also records the package that owns it and what sent it: a queu
 
 ## Holding a source that sends far more than usual
 
-The circuit breaker watches how many messages each source sends in a rolling hour. A source is held when it passes its hourly limit, sends many times its usual rate, or is raw mail with no class or a source first seen in the last day that suddenly sends in bulk. This is what injected code sending spam looks like. Past a site-wide hourly limit, every source is held.
+Mail Log watches how many messages each source sends in a rolling hour. A source is held when it passes its hourly limit, sends many times its usual rate, or is a plain email whose sender is not known or a source first seen in the last day that suddenly sends in bulk. This is what injected code sending spam looks like. Past a site-wide hourly limit, every source is held.
 
 Held messages are kept, encrypted, and never sent until you decide. One you leave undecided is discarded automatically once it is older than the retention setting, and a privacy erasure discards every held message addressed to the erased person. Administrators who can read the mail log get an admin-panel notification straight away, and the alert also goes to the addresses in `CAPELL_MAIL_LOG_BREAKER_ALERT_MAIL` and the Slack webhook in `CAPELL_MAIL_LOG_BREAKER_ALERT_SLACK_WEBHOOK` when they are set. Mail alerts are skipped when mail is what is being held.
 
-Open **Developer > Held messages** to decide. You need the **Release, discard and pause outbound messages** permission.
+Open **Developer > Mail log > Held messages** to decide. You need the **Release, discard and pause outbound messages** permission.
 
 - **Release** sends each selected message once. The source stays held.
 - **Discard** deletes the selected messages without sending them. This cannot be undone.
@@ -66,13 +68,13 @@ Addresses are hashed with the site's application key unless `CAPELL_MAIL_LOG_HAS
 
 ## Troubleshooting
 
-| What you see                                                 | What it means                                                                | What to do                                                                                                                                                                     |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The list is empty although the site sends email              | Logging is switched off, or the package tables are missing                   | Check the Mail Log settings, then ask your developer to run `php artisan capell:doctor` and read the mail log checks                                                           |
-| Rows stay at Sent and never show Delivered or Bounced        | Postmark delivery reports are not reaching the site, or fail to authenticate | Ask your developer to check `MAIL_LOG_POSTMARK_WEBHOOK_USERNAME`, `MAIL_LOG_POSTMARK_WEBHOOK_PASSWORD` and the webhook URL, which ends in `/capell/webhooks/mail-log/postmark` |
-| Postmark reports a 405 error when it calls the webhook       | Mail Log is present but not installed, so the webhook address does not exist | Ask your developer to run `php artisan capell:doctor` and read the Mail Log checks, then install the extension with `php artisan capell:extension-install capell-app/mail-log` |
-| A row is Failed because the mailer never confirmed the email | The process sending it stopped before the mail service answered              | Ask your developer to read the queue worker and server logs from the time on the row                                                                                           |
-| Old rows are not removed                                     | The daily clean-up needs the Laravel scheduler                               | Ask your developer to check the scheduler, or run `php artisan capell:mail-log-prune` to remove them now                                                                       |
+| What you see                                                 | What it means                                                                | What to do                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The list is empty although the site sends email              | Logging is switched off, or the package tables are missing                   | Check the Mail Log settings, then ask your developer to run `php artisan capell:doctor` and read the mail log checks                                                                                                                                                 |
+| Rows stay at Sent and never show Delivered or Bounced        | Delivery reports are not reaching the site, or fail to authenticate          | Ask your developer to check `MAIL_LOG_POSTMARK_WEBHOOK_USERNAME`, `MAIL_LOG_POSTMARK_WEBHOOK_PASSWORD` and the webhook URL, which ends in `/capell/webhooks/mail-log/postmark`. For other mail services, see [Provider delivery reports](#provider-delivery-reports) |
+| The mail service reports a 405 error for the webhook         | Mail Log is present but not installed, so the webhook address does not exist | Ask your developer to run `php artisan capell:doctor` and read the Mail Log checks, then install the extension with `php artisan capell:extension-install capell-app/mail-log`                                                                                       |
+| A row is Failed because the mailer never confirmed the email | The process sending it stopped before the mail service answered              | Ask your developer to read the queue worker and server logs from the time on the row                                                                                                                                                                                 |
+| Old rows are not removed                                     | The daily clean-up needs the Laravel scheduler                               | Ask your developer to check the scheduler, or run `php artisan capell:mail-log-prune` to remove them now                                                                                                                                                             |
 
 ## Provider delivery reports
 
@@ -95,6 +97,8 @@ Engagement tracking is off for every message source. Switch it on from the messa
 ## Spam complaints and suppression
 
 **Spam complaints** lists complaints by source and by day, over a chosen period. A complaint or a hard bounce adds the recipient to the suppression list, and later sends skip that address. Security mail still goes to complainers but not to hard-bounced addresses. When every recipient of a message is suppressed, the message is not sent and is recorded as Suppressed.
+
+To mail someone again, open an email that went to them in the mail log and choose **Send to this address again**. This needs the **Release, discard and pause outbound messages** permission. If the mail service blocks the address too, allow it there as well.
 
 ## Source health and alerts
 

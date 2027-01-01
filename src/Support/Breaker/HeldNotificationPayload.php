@@ -7,6 +7,7 @@ namespace Capell\MailLog\Support\Breaker;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notification;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Notification as Notifications;
 use Override;
 
@@ -18,11 +19,16 @@ final class HeldNotificationPayload implements HeldOutboundMessagePayload
 {
     use SerializesModels;
 
+    /** The language it was being written in when it was held. A message held before this was kept has none. */
+    public ?string $locale = null;
+
     public function __construct(
         public mixed $notifiable,
         public Notification $notification,
         public string $channel,
-    ) {}
+    ) {
+        $this->locale = App::getLocale();
+    }
 
     #[Override]
     public function recipientAddresses(): array
@@ -44,6 +50,12 @@ final class HeldNotificationPayload implements HeldOutboundMessagePayload
     #[Override]
     public function deliver(): void
     {
-        Notifications::sendNow($this->notifiable, $this->notification, [$this->channel]);
+        $notification = clone $this->notification;
+
+        if ($this->locale !== null) {
+            $notification->locale($this->locale);
+        }
+
+        Notifications::sendNow($this->notifiable, $notification, [$this->channel]);
     }
 }

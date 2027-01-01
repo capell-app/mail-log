@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Capell\Admin\Notifications\ConfirmAddressNotification;
 use Capell\MailLog\Actions\SetOutboundMessageSourceEngagementAction;
 use Capell\MailLog\Contracts\RecipientSuppressionList;
 use Capell\MailLog\Enums\MailLogRecipientKind;
@@ -9,6 +10,7 @@ use Capell\MailLog\Enums\MailLogStatus;
 use Capell\MailLog\Enums\MailSuppressionReason;
 use Capell\MailLog\Filament\Clusters\MailLogCluster;
 use Capell\MailLog\Filament\Pages\SpamComplaintsPage;
+use Capell\MailLog\Filament\Resources\MailLogEntries\Pages\ViewMailLogEntry;
 use Capell\MailLog\Listeners\ApplyEngagementTrackingListener;
 use Capell\MailLog\Models\MailLogEntry;
 use Capell\MailLog\Models\MailLogRecipient;
@@ -23,10 +25,12 @@ use Illuminate\Foundation\Auth\User as AuthUser;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Header\Headers;
 
 uses(CreatesAdminUser::class);
 
@@ -110,6 +114,14 @@ it('keeps sign-in mail flowing to a recipient who complained but still stops it 
     expect(msDelivered())->toBe(['complainer@example.com']);
 });
 
+it('sends the link that confirms an address to a person who complained about other mail', function (): void {
+    msSuppress('complainer@example.com', MailSuppressionReason::Complaint);
+
+    Notification::route('mail', 'complainer@example.com')->notify(new ConfirmAddressNotification('https://example.com/confirm'));
+
+    expect(msDelivered())->toBe(['complainer@example.com']);
+});
+
 it('asks every suppression list another package has tagged, without that package being installed here', function (): void {
     // Catches: the shared contract only ever consulting Mail Log's own table, so Email Studio's list is never honoured.
     app()->bind('test.foreign-list', static fn (): RecipientSuppressionList => new class implements RecipientSuppressionList
@@ -146,7 +158,8 @@ it('tells Postmark and Mailgun not to track unless the source is switched on and
     // Catches: the provider account's own tracking defaults recording opens for sources nobody switched on.
     config()->set('mail.mailers.pm', ['transport' => 'postmark']);
     config()->set('mail.mailers.mg', ['transport' => 'mailgun']);
-    $headers = static function (string $mailer, string $mailable) {
+
+    $headers = static function (string $mailer, string $mailable): Headers {
         $message = (new Email)->to('a@example.com')->subject('s')->text('t');
         (new ApplyEngagementTrackingListener)->handle(new MessageSending($message, ['mailer' => $mailer, '__laravel_mailable' => $mailable]));
 
@@ -180,6 +193,7 @@ it('refuses to switch engagement on for sign-in mail and lets the permitted admi
     if (! $user instanceof AuthUser || ! $admin instanceof AuthUser) {
         throw new UnexpectedValueException('Expected test users.');
     }
+
     $policy = new OutboundMessageSourcePolicy;
 
     expect($policy->manageEngagement($user, $newsletter))->toBeFalse()
@@ -210,4 +224,27 @@ it('needs permission to open the complaints page', function (): void {
     test()->actingAsUser();
 
     expect(SpamComplaintsPage::canAccess())->toBeFalse();
+});
+
+it('lets an administrator allow mail to an address again after it bounced', function (): void {
+    // Catches: a bounced address that nobody can take off the list, so its owner never gets a password reset again.
+    test()->actingAsAdmin();
+    msSuppress('back@example.com', MailSuppressionReason::HardBounce);
+    msSuppress('other@example.com', MailSuppressionReason::HardBounce);
+    Mail::to('back@example.com')->send(new MailLogLoginCodeMailable);
+
+    $page = Livewire::test(ViewMailLogEntry::class, ['record' => MailLogEntry::query()->sole()->getKey()])
+        ->assertActionVisible('sendAgainToAddress')
+        ->callAction('sendAgainToAddress')
+        ->assertHasNoActionErrors();
+
+    Mail::to('back@example.com')->send(new MailLogLoginCodeMailable);
+    Mail::to('other@example.com')->send(new MailLogLoginCodeMailable);
+
+    expect(msDelivered())->toBe(['back@example.com']);
+    $page->assertActionHidden('sendAgainToAddress');
+
+    $lifted = MailSuppression::query()->where('recipient_hash', MailLogRecipient::hashAddress('back@example.com'))->sole();
+    expect($lifted->released_by)->toBe(auth()->id())
+        ->and(MailSuppression::query()->whereNull('released_at')->sole()->released_by)->toBeNull();
 });

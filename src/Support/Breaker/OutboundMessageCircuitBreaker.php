@@ -13,6 +13,7 @@ use Capell\MailLog\Models\MailLogRecipient;
 use Capell\MailLog\Models\OutboundHeldMessage;
 use Capell\MailLog\Models\OutboundMessageBreaker as BreakerRow;
 use Capell\MailLog\Models\OutboundMessageSource;
+use Capell\MailLog\Support\SecurityMessageSources;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -105,13 +106,13 @@ final class OutboundMessageCircuitBreaker
 
     /**
      * Only a notification can be security-critical: its class comes from the object Laravel is
-     * sending. A class name read from mail data could be set by whoever sends the mail.
+     * sending. A class name read from mail data could be set by whoever sends the mail. The sign-in
+     * mail of another package counts too, without being listed.
      */
     public function isSecurityCritical(OutboundMessageSourceData $source): bool
     {
         return $source->kind === OutboundMessageKind::Notification
-            && $source->sourceClass !== null
-            && in_array($source->sourceClass, $this->securityCriticalSources(), true);
+            && SecurityMessageSources::isSecurity($source->sourceClass);
     }
 
     /**
@@ -119,7 +120,7 @@ final class OutboundMessageCircuitBreaker
      * `Config::float()` refuses the integer the shipped config uses, which threw on every send from a
      * source with a baseline and left that mail unlogged and unguarded.
      */
-    private static function number(string $key, float $default): float
+    private function number(string $key, float $default): float
     {
         $value = Config::get($key, $default);
 
@@ -148,7 +149,7 @@ final class OutboundMessageCircuitBreaker
         $baseline = $row instanceof OutboundMessageSource ? $row->hourlyBaseline() : 0.0;
 
         if ($baseline > 0) {
-            $spike = max(Config::integer('mail-log.breaker.spike_floor', 50), (int) ceil($baseline * self::number('mail-log.breaker.spike_multiplier', 10.0)));
+            $spike = max(Config::integer('mail-log.breaker.spike_floor', 50), (int) ceil($baseline * $this->number('mail-log.breaker.spike_multiplier', 10.0)));
 
             if ($count > $spike) {
                 return OutboundMessageHoldReason::Spike;
@@ -188,12 +189,6 @@ final class OutboundMessageCircuitBreaker
         $channels = (array) Config::get('mail-log.breaker.exempt_channels', ['database', 'broadcast']);
 
         return in_array($source->channel, $channels, true);
-    }
-
-    /** @return list<string> */
-    private function securityCriticalSources(): array
-    {
-        return array_values(array_filter((array) Config::get('mail-log.breaker.security_critical_sources', []), is_string(...)));
     }
 
     /** Trips the breaker and alerts once. Called after the message is held, so a failure here never lets it go. */

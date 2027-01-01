@@ -28,7 +28,7 @@ return [
     'engagement' => [
         // Opens and clicks are recorded only for a source switched on in the message catalogue, and never for these classes
         // (or their subclasses). Laravel's password reset and address verification notifications are always included, and so
-        // is any class whose name says password, reset, verify, login, code, two-factor, magic link or security.
+        // is any class whose name says password, reset, verify, login, code, two-factor, magic link, confirm address or security.
         'security_sources' => [],
     ],
 

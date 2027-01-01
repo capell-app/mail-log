@@ -1,6 +1,6 @@
 # Mail Log Docs
 
-Mail Log keeps a record of every email and mail notification the site sends, with delivery, bounce and spam-complaint outcomes from Postmark.
+Mail Log keeps a record of every email and mail notification the site sends, with delivery, bounce and spam-complaint outcomes from Postmark, Mailgun, SES or Resend.
 
 Start at the [package README](../README.md) when deciding whether to install this package. Use the docs below for setup, extension, debugging and verification details.
 
@@ -8,7 +8,7 @@ Start at the [package README](../README.md) when deciding whether to install thi
 
 | Doc                                           | Use it for                                                                         |
 | --------------------------------------------- | ---------------------------------------------------------------------------------- |
-| [Admin Guide](admin-guide.md)                 | Trace an email, connect Postmark delivery reports and set how long rows are kept.  |
+| [Admin Guide](admin-guide.md)                 | Trace an email, connect delivery reports and set how long rows are kept.           |
 | [Overview](overview.md)                       | Package boundary, runtime surfaces, install notes, and first troubleshooting path. |
 | [Reference](reference.md)                     | Configuration, environment keys, commands, routes and permissions.                 |
 | [Extension Contracts](extension-contracts.md) | The contributions and contracts the package registers with Capell.                 |

@@ -15,7 +15,7 @@
         ]
     },
     {
-        "claim": "If your site sends through Postmark and your developer connects Postmark's delivery reports, you also see whether each email was delivered, bounced or marked as spam, and why a bounce happened.",
+        "claim": "If your developer connects the delivery reports of your mail service, you also see if an email was delivered or bounced, and why.",
         "evidence": [
             "src/Webhooks/PostmarkMailLogWebhookProvider.php",
             "src/Actions/ApplyPostmarkMailEventAction.php",
@@ -38,7 +38,7 @@
         ]
     },
     {
-        "claim": "Messages the circuit breaker holds back are kept encrypted until an administrator decides.",
+        "claim": "Messages held back during a sudden burst are kept encrypted until an administrator decides.",
         "evidence": [
             "src/Models/OutboundHeldMessage.php",
             "src/Actions/ReleaseHeldOutboundMessagesAction.php",

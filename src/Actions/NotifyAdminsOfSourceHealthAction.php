@@ -8,8 +8,10 @@ use Capell\Admin\Actions\Notifications\ResolveAdminNotificationRecipientsAction;
 use Capell\MailLog\Enums\OutboundMessageHealthMetric;
 use Capell\MailLog\Filament\Resources\OutboundMessageSources\OutboundMessageSourceResource;
 use Capell\MailLog\Models\OutboundMessageSource;
+use Capell\MailLog\Support\InTheirLanguage;
 use Filament\Actions\Action as FilamentNotificationAction;
 use Filament\Notifications\Notification as FilamentNotification;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
 use Lorisleiva\Actions\Concerns\AsFake;
@@ -45,7 +47,7 @@ final class NotifyAdminsOfSourceHealthAction
                 return 0;
             }
 
-            $notification = FilamentNotification::make()
+            InTheirLanguage::tell($recipients, fn (Model $person): FilamentNotification => FilamentNotification::make()
                 ->title($recovered
                     ? (string) __('capell-mail-log::package.source_health.notification.recovered_title', ['source' => $this->name($source)])
                     : (string) __('capell-mail-log::package.source_health.notification.alert_title', ['source' => $this->name($source)]))
@@ -56,10 +58,9 @@ final class NotifyAdminsOfSourceHealthAction
                         ->label(__('capell-mail-log::package.source_health.notification.review'))
                         ->url(OutboundMessageSourceResource::getUrl('index'))
                         ->markAsRead(),
-                ]);
-
-            $recovered ? $notification->success() : $notification->warning();
-            $notification->sendToDatabase($recipients);
+                ])
+                ->status($recovered ? 'success' : 'warning')
+                ->sendToDatabase($person));
 
             return count($recipients);
         } catch (Throwable $throwable) {

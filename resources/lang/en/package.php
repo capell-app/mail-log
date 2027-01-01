@@ -36,7 +36,7 @@ return [
         'no_subject' => 'No subject',
         'source_class' => 'Sent by',
         'notification_class' => 'Notification',
-        'mailable_class' => 'Mail class',
+        'mailable_class' => 'Type of email',
         'mailer' => 'Mailer',
         'delivered_mailer' => 'Delivered by',
         'fallback_from' => 'Fallback from',
@@ -87,14 +87,14 @@ return [
         'subheading' => 'Every kind of message this site can send, by email or any other channel, including ones not sent yet. Check that any source marked New is expected, then mark it reviewed.',
         'new' => 'New',
         'reviewed' => 'Reviewed',
-        'unattributed' => 'Raw mail with no class',
+        'unattributed' => 'Plain email, sender not known',
         'channel_unknown' => 'Not sent yet',
         'never_sent' => 'Never',
         'discover_result' => 'Added :added message sources to the catalogue.',
         'kinds' => [
             'notification' => 'Notification',
             'mailable' => 'Email',
-            'unattributed' => 'Raw mail',
+            'unattributed' => 'Plain email',
         ],
         'fields' => [
             'status' => 'Status',
@@ -105,7 +105,7 @@ return [
             'send_count' => 'Times sent',
             'last_sent_at' => 'Last sent',
             'first_seen_at' => 'First seen',
-            'discovered_statically' => 'Found in installed code',
+            'discovered_statically' => 'Found in an extension',
         ],
         'engagement' => [
             'column' => 'Opens and clicks',
@@ -123,7 +123,7 @@ return [
         ],
         'empty' => [
             'heading' => 'No message sources yet',
-            'description' => 'Sources appear when the site sends a message or the discovery command lists installed code. Run capell:mail-log-discover to list them now.',
+            'description' => 'Each kind of message appears here when the site first sends it. Once a day the site also lists the messages its extensions can send.',
         ],
         'notification' => [
             'title' => 'The site sent a new kind of message',
@@ -132,10 +132,16 @@ return [
         ],
     ],
 
+    'suppression' => [
+        'release' => 'Send to this address again',
+        'release_confirm' => 'Mail to this address was stopped after it bounced or was marked as spam. Only allow it again when the person asks for it or the address works now. If the mail service blocks the address too, allow it there as well.',
+        'released' => 'Mail is sent to this address again.',
+    ],
+
     'complaints' => [
         'navigation' => 'Spam complaints',
         'title' => 'Spam complaints',
-        'subheading' => 'Emails that recipients marked as spam, by the message that caused them and by day. A recipient who complains is added to the suppression list and is not emailed again. Recipients show only as a shortened hash, never as an address.',
+        'subheading' => 'Emails that recipients marked as spam, by the message that caused them and by day. A recipient who complains is added to the suppression list and is not emailed again. Recipients show only as a short code, never as an address.',
         'by_source' => 'Message',
         'by_day' => 'Day',
         'period' => 'Period',
@@ -148,11 +154,11 @@ return [
         ],
         'fields' => [
             'complained_at' => 'Complained',
-            'recipient' => 'Recipient (hash)',
+            'recipient' => 'Recipient (code)',
         ],
         'empty' => [
             'heading' => 'No spam complaints',
-            'description' => 'Nobody has marked an email from this site as spam in this period, or the mail service has not reported one. Complaints arrive by mail service webhook.',
+            'description' => 'Nobody has marked an email from this site as spam in this period, or the mail service has not reported one. The mail service sends complaints here once your developer has connected it.',
         ],
     ],
 
@@ -160,9 +166,10 @@ return [
         'navigation' => 'Held messages',
         'singular' => 'Held message',
         'plural' => 'Held messages',
-        'subheading' => 'Messages the circuit breaker held because a source sent far more than usual. None have been sent. Release what you trust, discard the rest, then resume the source.',
+        'subheading' => 'Messages held back because a source sent far more than usual. None have been sent. Release what you trust, discard the rest, then resume the source.',
         'subheading_paused' => 'All outbound messages are paused, except sign-in and security mail. New messages are held here until you resume.',
         'undecided' => 'Waiting for a decision',
+        'source_on_channel' => ':source, by :channel',
         'baselines_updated' => 'Updated the usual hourly rate of :count message sources.',
         'fields' => [
             'status' => 'Status',
@@ -180,7 +187,7 @@ return [
         'reasons' => [
             'source_limit' => 'Over the hourly limit for one source',
             'spike' => 'Far above its usual rate',
-            'suspicious' => 'New or unattributed source sending in bulk',
+            'suspicious' => 'New or unknown source sending in bulk',
             'global_limit' => 'Over the hourly limit for the whole site',
             'paused' => 'All messages paused',
             'source_held' => 'Source already held',
@@ -237,7 +244,7 @@ return [
         'postmark_webhook' => [
             'label' => 'Mail Log: Postmark delivery reports',
             'ready' => 'The Postmark webhook credentials are set, so deliveries, bounces and spam reports are recorded.',
-            'not_used' => 'The site does not send through Postmark, so no delivery webhook is needed.',
+            'not_used' => 'The site does not send through Postmark, so it needs no Postmark webhook. Mailgun, SES and Resend have their own.',
             'not_ready' => 'The site sends through Postmark but the webhook credentials are not set, so deliveries and bounces are not recorded.',
             'remediation' => 'Set MAIL_LOG_POSTMARK_WEBHOOK_USERNAME and MAIL_LOG_POSTMARK_WEBHOOK_PASSWORD, then add a Postmark webhook for Delivery, Bounce and Spam Complaint using the same Basic-auth credentials. If the site caches its configuration, run php artisan config:cache afterwards.',
         ],
@@ -315,7 +322,7 @@ return [
         ],
         'digest' => [
             'heading' => 'Mail health',
-            'totals' => ':sent sent, :failed failed, :bounced bounced, :complained spam complaints, :fell_back used the fallback mailer, :held held by the circuit breaker.',
+            'totals' => ':sent sent, :failed failed, :bounced bounced, :complained spam complaints, :fell_back used the fallback mailer, :held held back.',
             'open_alerts' => 'Open alerts',
             'source' => 'Source',
             'sent' => 'Sent',

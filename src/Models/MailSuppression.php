@@ -7,6 +7,8 @@ namespace Capell\MailLog\Models;
 use Capell\Core\Support\TableName;
 use Capell\MailLog\Enums\MailSuppressionReason;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Config;
 use Override;
@@ -21,9 +23,13 @@ use Override;
  * @property string|null $source_key
  * @property CarbonImmutable $suppressed_at
  * @property CarbonImmutable|null $released_at
+ * @property int|null $released_by the account that lifted the block
  */
 final class MailSuppression extends Model
 {
+    /** @use HasFactory<Factory<static>> */
+    use HasFactory;
+
     protected $guarded = ['id'];
 
     #[Override]
@@ -42,6 +48,7 @@ final class MailSuppression extends Model
             'reason' => MailSuppressionReason::class,
             'suppressed_at' => 'immutable_datetime',
             'released_at' => 'immutable_datetime',
+            'released_by' => 'integer',
         ];
     }
 }

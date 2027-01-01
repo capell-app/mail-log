@@ -74,13 +74,12 @@ it('discards held messages for an erased address, whether it was a recipient or 
     // Catches: erasure removing the log rows but leaving a held message that still carries the person's address and body.
     $held = holdMessagesFor([['subject@example.com'], ['other@example.com', 'subject@example.com'], ['unrelated@example.com']]);
 
-    $count = EraseMailLogPrivacyDataAction::run(PrivacySubject::forEmail('Subject@Example.com'));
+    EraseMailLogPrivacyDataAction::run(PrivacySubject::forEmail('Subject@Example.com'));
 
     $erased = [$held['subject@example.com']->refresh(), $held['other@example.com']->refresh()];
     $unrelated = $held['unrelated@example.com']->refresh();
 
-    expect($count)->toBeGreaterThanOrEqual(0)
-        ->and(collect($erased)->pluck('status')->unique()->all())->toBe([HeldOutboundMessageStatus::Discarded])
+    expect(collect($erased)->pluck('status')->unique()->all())->toBe([HeldOutboundMessageStatus::Discarded])
         ->and(collect($erased)->map(rawHeldPayload(...))->filter()->all())->toBe([])
         ->and(json_encode(DB::table($unrelated->getTable())->get(), JSON_THROW_ON_ERROR))->not->toContain('subject@example.com')
         ->and($unrelated->status)->toBe(HeldOutboundMessageStatus::Held)

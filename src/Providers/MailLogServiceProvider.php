@@ -108,6 +108,8 @@ final class MailLogServiceProvider extends AbstractPackageServiceProvider
                 '2026_11_24_000001_add_fallback_columns_to_mail_log_entries',
                 '2026_11_24_000100_add_source_health_monitoring',
                 '2026_11_25_000001_add_recipient_hashes_to_held_messages',
+                '2026_12_30_000010_index_the_columns_mail_log_looks_up',
+                '2026_12_31_000010_keep_who_lifted_a_block',
             ]);
     }
 

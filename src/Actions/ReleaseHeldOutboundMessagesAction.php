@@ -93,6 +93,7 @@ final class ReleaseHeldOutboundMessagesAction
         OutboundHeldMessage::query()->whereKey($id)->update([
             'status' => HeldOutboundMessageStatus::Released,
             'payload' => null,
+            'recipient_hashes' => null,
             'decided_at' => CarbonImmutable::now(),
             'decided_by' => $user?->getAuthIdentifier(),
             'updated_at' => CarbonImmutable::now(),

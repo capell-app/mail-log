@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Config;
  */
 final class SecurityMessageSources
 {
-    private const string NAME_PATTERN = '/(password|reset|verif|login|signin|sign-in|otp|one-?time|passcode|two-?factor|2fa|magic-?link|security|authentication)/i';
+    private const string NAME_PATTERN = '/(password|reset|verif|login|signin|sign-in|otp|one-?time|passcode|two-?factor|2fa|magic-?link|confirm-?address|security|authentication)/i';
 
     public static function isSecurity(?string $class): bool
     {

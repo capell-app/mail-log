@@ -6,9 +6,11 @@ namespace Capell\MailLog\Actions;
 
 use Capell\MailLog\Filament\Resources\OutboundMessageSources\OutboundMessageSourceResource;
 use Capell\MailLog\Models\OutboundMessageSource;
+use Capell\MailLog\Support\InTheirLanguage;
 use Capell\MailLog\Support\MailLogAdministrators;
 use Filament\Actions\Action as FilamentNotificationAction;
 use Filament\Notifications\Notification as FilamentNotification;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
 use Lorisleiva\Actions\Concerns\AsFake;
 use Lorisleiva\Actions\Concerns\AsObject;
@@ -45,7 +47,7 @@ final class NotifyAdminsOfNewOutboundMessageAction
                 return 0;
             }
 
-            FilamentNotification::make()
+            InTheirLanguage::tell($recipients, static fn (Model $person): FilamentNotification => FilamentNotification::make()
                 ->title(__('capell-mail-log::package.catalogue.notification.title'))
                 ->body(__('capell-mail-log::package.catalogue.notification.body', [
                     'source' => $source->source_class === null ? __('capell-mail-log::package.catalogue.unattributed') : class_basename($source->source_class),
@@ -60,7 +62,7 @@ final class NotifyAdminsOfNewOutboundMessageAction
                         ->url(OutboundMessageSourceResource::getUrl('index'))
                         ->markAsRead(),
                 ])
-                ->sendToDatabase($recipients);
+                ->sendToDatabase($person));
 
             return count($recipients);
         } catch (Throwable $throwable) {

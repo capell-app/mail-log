@@ -9,6 +9,7 @@ use Capell\MailLog\Enums\HeldOutboundMessageStatus;
 use Capell\MailLog\Filament\Resources\OutboundHeldMessages\OutboundHeldMessageResource;
 use Capell\MailLog\Models\OutboundHeldMessage;
 use Capell\MailLog\Models\OutboundMessageBreaker;
+use Capell\MailLog\Support\MessageSourceName;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Resources\Pages\ListRecords;
@@ -81,7 +82,7 @@ final class ListOutboundHeldMessages extends ListRecords
                 ->schema([
                     Select::make('scope_key')
                         ->label(__('capell-mail-log::package.breaker.fields.source'))
-                        ->options(static fn (): array => OutboundMessageBreaker::query()->where('scope_key', '!=', OutboundMessageBreaker::GLOBAL_SCOPE)->pluck('scope_key', 'scope_key')->all())
+                        ->options(static fn (): array => OutboundMessageBreaker::query()->where('scope_key', '!=', OutboundMessageBreaker::GLOBAL_SCOPE)->get(['id', 'scope_key'])->mapWithKeys(static fn (OutboundMessageBreaker $breaker): array => [$breaker->scope_key => MessageSourceName::fromKey($breaker->scope_key)])->all())
                         ->required(),
                 ])
                 ->modalDescription(__('capell-mail-log::package.breaker.actions.resume_source_confirm'))

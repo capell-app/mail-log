@@ -8,9 +8,11 @@ use Capell\Core\Data\Messaging\OutboundMessageSourceData;
 use Capell\MailLog\Filament\Resources\OutboundHeldMessages\OutboundHeldMessageResource;
 use Capell\MailLog\Models\OutboundMessageBreaker;
 use Capell\MailLog\Notifications\OutboundMessagesHeldNotification;
+use Capell\MailLog\Support\InTheirLanguage;
 use Capell\MailLog\Support\MailLogAdministrators;
 use Filament\Actions\Action as FilamentNotificationAction;
 use Filament\Notifications\Notification as FilamentNotification;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -39,7 +41,7 @@ final class AlertAdminsOfHeldOutboundMessagesAction
         $heldChannel = $breaker->isGlobal() ? null : $source->channel;
         $routes = 0;
 
-        $routes += $this->attempt('admin panel', fn (): bool => $this->notifyPanel($summary));
+        $routes += $this->attempt('admin panel', fn (): bool => $this->notifyPanel($breaker, $source));
 
         if (! $breaker->isGlobal() && $heldChannel !== 'mail') {
             $routes += $this->attempt('mail', fn (): bool => $this->notifyMail($summary));
@@ -65,7 +67,7 @@ final class AlertAdminsOfHeldOutboundMessagesAction
         ]);
     }
 
-    private function notifyPanel(string $summary): bool
+    private function notifyPanel(OutboundMessageBreaker $breaker, OutboundMessageSourceData $source): bool
     {
         $recipients = MailLogAdministrators::all();
 
@@ -73,9 +75,9 @@ final class AlertAdminsOfHeldOutboundMessagesAction
             return false;
         }
 
-        FilamentNotification::make()
+        InTheirLanguage::tell($recipients, fn (Model $person): FilamentNotification => FilamentNotification::make()
             ->title(__('capell-mail-log::package.breaker.alert.title'))
-            ->body($summary)
+            ->body($this->summary($breaker, $source))
             ->icon('heroicon-o-shield-exclamation')
             ->danger()
             ->actions([
@@ -84,7 +86,7 @@ final class AlertAdminsOfHeldOutboundMessagesAction
                     ->url(OutboundHeldMessageResource::getUrl('index'))
                     ->markAsRead(),
             ])
-            ->sendToDatabase($recipients);
+            ->sendToDatabase($person));
 
         return true;
     }

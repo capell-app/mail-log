@@ -6,7 +6,13 @@ namespace Capell\MailLog\Filament\Resources\MailLogEntries\Pages;
 
 use Capell\MailLog\Filament\Resources\MailLogEntries\MailLogEntryResource;
 use Capell\MailLog\Models\MailLogEntry;
+use Capell\MailLog\Models\OutboundHeldMessage;
+use Capell\MailLog\Support\MailLogSuppressionList;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Gate;
 use Override;
 
 /**
@@ -27,6 +33,25 @@ final class ViewMailLogEntry extends ViewRecord
     #[Override]
     protected function getHeaderActions(): array
     {
-        return [];
+        return [
+            Action::make('sendAgainToAddress')
+                ->label(__('capell-mail-log::package.suppression.release'))
+                ->icon(Heroicon::OutlinedEnvelopeOpen)
+                ->color('gray')
+                ->visible(fn (): bool => Gate::allows('manage', OutboundHeldMessage::class) && resolve(MailLogSuppressionList::class)->holdsBack($this->record))
+                ->requiresConfirmation()
+                ->modalDescription(__('capell-mail-log::package.suppression.release_confirm'))
+                ->action(function (): void {
+                    Gate::authorize('manage', OutboundHeldMessage::class);
+
+                    $by = auth()->id();
+                    resolve(MailLogSuppressionList::class)->releaseFor($this->record, is_numeric($by) ? (int) $by : null);
+
+                    Notification::make()
+                        ->title(__('capell-mail-log::package.suppression.released'))
+                        ->success()
+                        ->send();
+                }),
+        ];
     }
 }

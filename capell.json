@@ -321,7 +321,7 @@
         "faq": [
             {
                 "question": "Does it keep the emails themselves?",
-                "answer": "No. It keeps the subject, the sender within the site and the outcome. The text and attachments of a sent email are never stored. Only a message the circuit breaker holds back is kept, encrypted, until an administrator releases or discards it."
+                "answer": "No. It keeps the subject, the sender within the site and the outcome. The text and attachments of a sent email are never stored. Only a message held back because the site suddenly sends far more than usual is kept, encrypted, until an administrator releases or discards it."
             },
             {
                 "question": "Can I see who an email went to?",
@@ -329,7 +329,7 @@
             },
             {
                 "question": "How do I see whether an email was delivered?",
-                "answer": "If the site sends through Postmark, add a Postmark webhook with the credentials your developer sets. Deliveries, bounces and spam reports then appear on each email."
+                "answer": "Your developer connects the delivery reports of your mail service: Postmark, Mailgun, SES or Resend. Deliveries, bounces and spam reports then appear on each email."
             },
             {
                 "question": "How long are rows kept?",
@@ -337,6 +337,11 @@
             }
         ],
         "screenshots": [
+            {
+                "path": "docs/screenshots/mail-log-close-up.webp",
+                "alt": "List of emails marked Delivered, Marked as spam or Bounced, with their subjects.",
+                "caption": "See what happened to every email the site sent, including the ones that bounced."
+            },
             {
                 "path": "docs/screenshots/mail-log-messages.png",
                 "alt": "The Mail Log list in the Capell admin showing six sent messages with delivered, bounced and marked as spam outcomes",

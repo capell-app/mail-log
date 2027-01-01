@@ -36,7 +36,7 @@ return [
         'no_subject' => 'Kein Betreff',
         'source_class' => 'Gesendet von',
         'notification_class' => 'Benachrichtigung',
-        'mailable_class' => 'Mail-Klasse',
+        'mailable_class' => 'Art der E-Mail',
         'mailer' => 'Mailer',
         'delivered_mailer' => 'Zugestellt über',
         'fallback_from' => 'Ausweichversand von',
@@ -87,14 +87,14 @@ return [
         'subheading' => 'Jede Art von Nachricht, die diese Website per E-Mail oder über einen anderen Kanal senden kann, auch solche, die noch nie gesendet wurden. Eine als Neu markierte Quelle ist kürzlich aufgetaucht: Prüfen Sie, ob sie erwartet ist, und markieren Sie sie dann als geprüft.',
         'new' => 'Neu',
         'reviewed' => 'Geprüft',
-        'unattributed' => 'Rohe E-Mail ohne Klasse',
+        'unattributed' => 'Einfache E-Mail, Absender nicht bekannt',
         'channel_unknown' => 'Noch nicht gesendet',
         'never_sent' => 'Nie',
         'discover_result' => ':added Nachrichtenquellen wurden dem Katalog hinzugefügt.',
         'kinds' => [
             'notification' => 'Benachrichtigung',
             'mailable' => 'E-Mail',
-            'unattributed' => 'Rohe E-Mail',
+            'unattributed' => 'Einfache E-Mail',
         ],
         'fields' => [
             'status' => 'Status',
@@ -105,7 +105,7 @@ return [
             'send_count' => 'Anzahl gesendet',
             'last_sent_at' => 'Zuletzt gesendet',
             'first_seen_at' => 'Zuerst gesehen',
-            'discovered_statically' => 'Im installierten Code gefunden',
+            'discovered_statically' => 'In einer Erweiterung gefunden',
         ],
         'engagement' => [
             'column' => 'Öffnungen und Klicks',
@@ -123,7 +123,7 @@ return [
         ],
         'empty' => [
             'heading' => 'Noch keine Nachrichtenquellen',
-            'description' => 'Quellen erscheinen, wenn die Website eine Nachricht sendet oder der Erkennungsbefehl den installierten Code auflistet. Führen Sie capell:mail-log-discover aus, um sie jetzt aufzulisten.',
+            'description' => 'Jede Art von Nachricht erscheint hier, wenn die Website sie zum ersten Mal sendet. Einmal am Tag listet die Website auch die Nachrichten auf, die ihre Erweiterungen senden können.',
         ],
         'notification' => [
             'title' => 'Die Website hat eine neue Art von Nachricht gesendet',
@@ -132,10 +132,16 @@ return [
         ],
     ],
 
+    'suppression' => [
+        'release' => 'Wieder an diese Adresse senden',
+        'release_confirm' => 'E-Mails an diese Adresse wurden gestoppt, weil eine E-Mail zurückkam oder als Spam markiert wurde. Erlauben Sie sie nur wieder, wenn die Person darum bittet oder die Adresse jetzt funktioniert. Sperrt auch der E-Mail-Dienst die Adresse, geben Sie sie dort ebenfalls frei.',
+        'released' => 'An diese Adresse werden wieder E-Mails gesendet.',
+    ],
+
     'complaints' => [
         'navigation' => 'Spam-Beschwerden',
         'title' => 'Spam-Beschwerden',
-        'subheading' => 'E-Mails, die Empfänger als Spam markiert haben, nach auslösender Nachricht und nach Tag. Wer sich beschwert, kommt auf die Sperrliste und erhält keine E-Mails mehr. Empfänger erscheinen nur als gekürzter Hash, nie als Adresse.',
+        'subheading' => 'E-Mails, die Empfänger als Spam markiert haben, nach auslösender Nachricht und nach Tag. Wer sich beschwert, kommt auf die Sperrliste und erhält keine E-Mails mehr. Empfänger erscheinen nur als kurzer Code, nie als Adresse.',
         'by_source' => 'Nachricht',
         'by_day' => 'Tag',
         'period' => 'Zeitraum',
@@ -148,11 +154,11 @@ return [
         ],
         'fields' => [
             'complained_at' => 'Beschwerde am',
-            'recipient' => 'Empfänger (Hash)',
+            'recipient' => 'Empfänger (Code)',
         ],
         'empty' => [
             'heading' => 'Keine Spam-Beschwerden',
-            'description' => 'In diesem Zeitraum hat niemand eine E-Mail dieser Website als Spam markiert oder der Mail-Dienst hat keine gemeldet. Beschwerden kommen über den Webhook des Mail-Dienstes an.',
+            'description' => 'In diesem Zeitraum hat niemand eine E-Mail dieser Website als Spam markiert oder der Mail-Dienst hat keine gemeldet. Der Mail-Dienst meldet Beschwerden hier, sobald Ihr Entwickler ihn verbunden hat.',
         ],
     ],
 
@@ -160,9 +166,10 @@ return [
         'navigation' => 'Zurückgehaltene Nachrichten',
         'singular' => 'Zurückgehaltene Nachricht',
         'plural' => 'Zurückgehaltene Nachrichten',
-        'subheading' => 'Nachrichten, die der Schutzschalter zurückgehalten hat, weil eine Quelle weit mehr als üblich gesendet hat. Nichts davon wurde gesendet. Geben Sie frei, was Sie für richtig halten, verwerfen Sie den Rest und setzen Sie die Quelle dann fort.',
+        'subheading' => 'Nachrichten, die zurückgehalten wurden, weil eine Quelle weit mehr als üblich gesendet hat. Nichts davon wurde gesendet. Geben Sie frei, was Sie für richtig halten, verwerfen Sie den Rest und setzen Sie die Quelle dann fort.',
         'subheading_paused' => 'Alle ausgehenden Nachrichten sind pausiert, außer Anmelde- und Sicherheitsmails. Neue Nachrichten werden hier gehalten, bis Sie fortsetzen.',
         'undecided' => 'Wartet auf eine Entscheidung',
+        'source_on_channel' => ':source, über :channel',
         'baselines_updated' => 'Die übliche stündliche Rate von :count Nachrichtenquellen wurde aktualisiert.',
         'fields' => [
             'status' => 'Status',
@@ -180,7 +187,7 @@ return [
         'reasons' => [
             'source_limit' => 'Über dem Stundenlimit einer Quelle',
             'spike' => 'Weit über der üblichen Rate',
-            'suspicious' => 'Neue oder nicht zugeordnete Quelle sendet in Massen',
+            'suspicious' => 'Neue oder unbekannte Quelle sendet in Massen',
             'global_limit' => 'Über dem Stundenlimit der gesamten Website',
             'paused' => 'Alle Nachrichten pausiert',
             'source_held' => 'Quelle bereits zurückgehalten',
@@ -237,7 +244,7 @@ return [
         'postmark_webhook' => [
             'label' => 'Mail-Protokoll: Postmark-Zustellberichte',
             'ready' => 'Die Zugangsdaten für den Postmark-Webhook sind gesetzt, Zustellungen, Bounces und Spam-Meldungen werden erfasst.',
-            'not_used' => 'Die Website sendet nicht über Postmark, ein Zustell-Webhook ist nicht nötig.',
+            'not_used' => 'Die Website sendet nicht über Postmark und braucht daher keinen Postmark-Webhook. Mailgun, SES und Resend haben ihren eigenen.',
             'not_ready' => 'Die Website sendet über Postmark, aber die Webhook-Zugangsdaten fehlen, Zustellungen und Bounces werden nicht erfasst.',
             'remediation' => 'Setzen Sie MAIL_LOG_POSTMARK_WEBHOOK_USERNAME und MAIL_LOG_POSTMARK_WEBHOOK_PASSWORD und legen Sie in Postmark einen Webhook für Delivery, Bounce und Spam Complaint mit denselben Basic-Auth-Zugangsdaten an. Speichert die Website ihre Konfiguration zwischen, führen Sie danach php artisan config:cache aus, damit die neuen Werte gelesen werden.',
         ],
@@ -247,7 +254,7 @@ return [
             'not_used' => 'Kein Mailer nutzt den Treiber capell-fallback, daher wird ein fehlgeschlagener Versand nicht wiederholt.',
             'not_ready' => 'Einem Mailer mit dem Treiber capell-fallback fehlt der primäre oder der Ausweich-Mailer, oder beide sind gleich, daher kann ein fehlgeschlagener Versand nicht wiederholt werden.',
             'in_use' => 'Der primäre Mailer ist am letzten Tag fehlgeschlagen und E-Mails wurden über den Ausweich-Mailer zugestellt. Den Grund zeigt das Mail-Log.',
-            'remediation' => 'Gib dem Mailer capell-fallback in config/mail.php einen „primary“- und einen anderen „fallback“-Mailer, die beide unter mailers definiert sind, und prüfe, warum der primäre Mailer fehlschlägt.',
+            'remediation' => 'Geben Sie dem Mailer capell-fallback in config/mail.php einen „primary“- und einen anderen „fallback“-Mailer, die beide unter mailers definiert sind, und prüfen Sie, warum der primäre Mailer fehlschlägt.',
         ],
         'purge' => [
             'label' => 'Mail-Protokoll: tägliche Bereinigung',
@@ -315,7 +322,7 @@ return [
         ],
         'digest' => [
             'heading' => 'Mail-Gesundheit',
-            'totals' => ':sent gesendet, :failed fehlgeschlagen, :bounced Bounces, :complained Spam-Beschwerden, :fell_back über den Ersatz-Mailer, :held vom Schutzschalter zurückgehalten.',
+            'totals' => ':sent gesendet, :failed fehlgeschlagen, :bounced Bounces, :complained Spam-Beschwerden, :fell_back über den Ersatz-Mailer, :held zurückgehalten.',
             'open_alerts' => 'Offene Warnungen',
             'source' => 'Quelle',
             'sent' => 'Gesendet',

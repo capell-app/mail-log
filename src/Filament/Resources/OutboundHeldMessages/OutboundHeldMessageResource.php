@@ -13,6 +13,7 @@ use Capell\MailLog\Filament\Clusters\MailLogCluster;
 use Capell\MailLog\Filament\Resources\OutboundHeldMessages\Pages\ListOutboundHeldMessages;
 use Capell\MailLog\Models\OutboundHeldMessage;
 use Capell\MailLog\Providers\MailLogServiceProvider;
+use Capell\MailLog\Support\MessageSourceName;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Notifications\Notification;
@@ -69,6 +70,8 @@ final class OutboundHeldMessageResource extends Resource
                     }),
                 TextColumn::make('source_key')
                     ->label(__('capell-mail-log::package.breaker.fields.source'))
+                    ->formatStateUsing(static fn (string $state): string => MessageSourceName::fromKey($state))
+                    ->tooltip(static fn (OutboundHeldMessage $record): string => $record->source_key)
                     ->searchable(),
                 TextColumn::make('channel')
                     ->label(__('capell-mail-log::package.catalogue.fields.channel'))
@@ -126,7 +129,7 @@ final class OutboundHeldMessageResource extends Resource
 
         Notification::make()
             ->title(__('capell-mail-log::package.breaker.actions.released', ['count' => $sent, 'failed' => count($ids) - $sent]))
-            ->success()
+            ->status($sent === count($ids) ? 'success' : 'warning')
             ->send();
     }
 

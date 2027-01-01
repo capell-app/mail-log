@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Data\Messaging\OutboundMessageSourceData;
+use Capell\Core\Enums\Messaging\OutboundMessageKind;
+use Capell\MailLog\Actions\AlertAdminsOfHeldOutboundMessagesAction;
 use Capell\MailLog\Actions\ReleaseHeldOutboundMessagesAction;
 use Capell\MailLog\Actions\SetOutboundMessageBreakerAction;
 use Capell\MailLog\Enums\HeldOutboundMessageStatus;
@@ -12,14 +15,19 @@ use Capell\MailLog\Models\OutboundHeldMessage;
 use Capell\MailLog\Models\OutboundMessageBreaker;
 use Capell\MailLog\Models\OutboundMessageSource;
 use Capell\MailLog\Notifications\OutboundMessagesHeldNotification;
+use Capell\MailLog\Support\MessageSourceName;
 use Capell\MailLog\Tests\Fixtures\GlobalReaderUser;
+use Capell\MailLog\Tests\Fixtures\MailLogGreetingNotification;
 use Capell\MailLog\Tests\Fixtures\MailLogTestMailable;
+use Capell\MailLog\Tests\Fixtures\MemberMagicLinkNotification;
 use Capell\Tests\Fixtures\Models\User;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
 use Capell\Tests\Support\Concerns\UsesIsolatedMigrationDatabase;
+use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -318,4 +326,86 @@ it('lists held messages under a held tab with a badge and keeps released ones ou
 
     $list->set('activeTab', 'all')
         ->assertCanSeeTableRecords([$held, $released, $discarded]);
+});
+
+it('releases a held notification in the language it was held in and forgets who it went to', function (): void {
+    // Catches: a message from the German site going out in the language of the administrator who released it, and
+    // its recipient code staying in the table after the message was sent.
+    SetOutboundMessageBreakerAction::run(OutboundMessageBreaker::GLOBAL_SCOPE, true);
+    App::setLocale('de');
+    Notification::route('mail', 'person@example.com')->notifyNow(new MailLogGreetingNotification);
+    App::setLocale('en');
+    $held = OutboundHeldMessage::query()->sole();
+
+    expect($held->recipient_hashes)->not->toBeNull()
+        ->and(ReleaseHeldOutboundMessagesAction::run([$held->id]))->toBe(1);
+
+    $sent = deliveredMail()->last();
+
+    expect($sent instanceof SentMessage ? subjectOf($sent) : null)->toBe('Written in de')
+        ->and($held->refresh()->recipient_hashes)->toBeNull();
+});
+
+it('warns when a held message could not be released', function (): void {
+    // Catches: a release that sent nothing shown as a success.
+    test()->actingAs(breakerAdmin());
+    sendRawMail(6);
+    $held = OutboundHeldMessage::query()->sole();
+    DB::table($held->getTable())->where('id', $held->id)->update(['payload' => 'not-an-encrypted-value']);
+
+    Livewire::test(ListOutboundHeldMessages::class)
+        ->callTableAction('release', $held)
+        ->assertNotified(FilamentNotification::make()
+            ->title(__('capell-mail-log::package.breaker.actions.released', ['count' => 0, 'failed' => 1]))
+            ->warning());
+});
+
+it('sends the sign-in mail of another package while everything is paused', function (): void {
+    SetOutboundMessageBreakerAction::run(OutboundMessageBreaker::GLOBAL_SCOPE, true);
+
+    Notification::route('mail', 'member@example.test')->notify(new MemberMagicLinkNotification);
+    Notification::route('mail', 'member@example.test')->notify(new MailLogGreetingNotification);
+
+    expect(deliveredMail())->toHaveCount(1)
+        ->and(deliveredMail()->first()?->getOriginalMessage()->toString())->toContain('Your sign-in link')
+        ->and(OutboundHeldMessage::query()->count())->toBe(1);
+});
+
+it('tells each administrator in their own language that messages are held', function (): void {
+    $administrator = breakerAdmin();
+    SetOutboundMessageBreakerAction::run(OutboundMessageBreaker::GLOBAL_SCOPE, true);
+    app()->setLocale('de');
+
+    AlertAdminsOfHeldOutboundMessagesAction::run(
+        OutboundMessageBreaker::query()->sole(),
+        new OutboundMessageSourceData(OutboundMessageKind::Unattributed, null, 'mail'),
+    );
+
+    expect(data_get($administrator->notifications()->value('data'), 'title'))->toBe(__('capell-mail-log::package.breaker.alert.title', [], 'en'))
+        ->and(app()->getLocale())->toBe('de');
+});
+
+it('names the message behind a held source instead of the key it is stored under', function (): void {
+    // Catches: an administrator reading "mailable|App\Mail\Offer|mail" in the list and in the choice of a source to resume.
+    test()->actingAs(breakerAdmin());
+    $key = 'mailable|' . MailLogTestMailable::class . '|mail';
+    OutboundHeldMessage::query()->create([
+        'source_key' => $key,
+        'reason' => OutboundMessageHoldReason::Spike,
+        'status' => HeldOutboundMessageStatus::Held,
+        'held_at' => now(),
+    ]);
+    SetOutboundMessageBreakerAction::run($key, true);
+
+    $name = MessageSourceName::fromKey($key);
+    expect($name)->toContain('MailLogTestMailable')->not->toContain('|')
+        ->and(MessageSourceName::fromKey('unattributed|-|mail'))->not->toContain('|')->not->toContain('-')
+        ->and(MessageSourceName::fromKey('not-a-key'))->toBe('not-a-key');
+
+    Livewire::test(ListOutboundHeldMessages::class)
+        ->assertTableColumnFormattedStateSet('source_key', $name, OutboundHeldMessage::query()->sole())
+        ->callAction('resumeSource', ['scope_key' => $key])
+        ->assertHasNoActionErrors();
+
+    expect(OutboundMessageBreaker::query()->where('scope_key', $key)->exists())->toBeFalse();
 });

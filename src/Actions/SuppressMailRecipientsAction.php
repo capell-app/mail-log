@@ -42,6 +42,7 @@ final class SuppressMailRecipientsAction
                     'source_key' => $entry->source_key,
                     'suppressed_at' => $event->occurredAt,
                     'released_at' => null,
+                    'released_by' => null,
                 ],
             );
         }
